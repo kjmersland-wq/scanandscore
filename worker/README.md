@@ -17,7 +17,7 @@ Needs [uv](https://docs.astral.sh/uv/) and Node. Run from this folder.
 
 ```sh
 npx wrangler login
-npx wrangler d1 create scanandscore          # copy database_id into wrangler.jsonc
+npx wrangler d1 create scanandscore-cache    # copy database_id into wrangler.jsonc
 npx wrangler d1 migrations apply DB --remote -c wrangler.jsonc
 uv run pywrangler deploy -c wrangler.jsonc
 ```

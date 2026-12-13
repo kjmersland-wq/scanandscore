@@ -9,8 +9,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "scanandscore",
-      // Replace with the id printed by `npx wrangler d1 create scanandscore`.
+      "database_name": "scanandscore-cache",
+      // Replace with the id printed by `npx wrangler d1 create scanandscore-cache`.
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
