@@ -8,4 +8,4 @@
 - [ ] Lagre koden i kjmersland-wq/scanandscore på GitHub — venter på bekreftelse av tilkoblingen i prosjektets Git-innstillinger.
 - [x] Vis Gratis og Pro side om side på forsiden, kun årlig pris.
 - [ ] Koble «Oppgrader til Pro» til betaling og lås Pro-funksjonene — eieren vil vente; knappen viser «Pro er på vei» inntil videre.
-- [ ] Lagre skanneresultater fra alle besøkende i felles varedatabase — venter på eierens valg av hvor databasen skal ligge.
+- [ ] Slå på sending av skanneresultater til eierens Cloudflare-database — appen er klar; venter på adressen til tjenesten hans.

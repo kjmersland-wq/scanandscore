@@ -4,6 +4,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { ProUnlockFromUrl } from "@/components/ProUnlock";
 import { canUnlockPro } from "@/lib/pro";
+import { SHARES_SCANS } from "@/lib/collect";
 import { isLang, t } from "@/lib/i18n";
 import { setStoredLang, useShelf } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
@@ -55,6 +56,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="border-t-2 border-rule">
         <p className="mx-auto max-w-3xl px-4 py-5 text-sm text-muted-foreground">
           {t(lang, "footer")}
+          {SHARES_SCANS && <> {t(lang, "footer_shared")}</>}
         </p>
       </footer>
     </div>

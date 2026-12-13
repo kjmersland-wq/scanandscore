@@ -177,6 +177,7 @@ const en = {
   plan_p_filters: "Personal filters for allergies and things you avoid",
   plan_p_photo: "Photo scan of the ingredient list when there’s no barcode",
   plan_p_history: "Longer history and better offline support",
+  footer_shared: "The products you scan and their scores also help grow our shared product database – anonymously, with nothing about you.",
 };
 
 export type TKey = keyof typeof en;
@@ -335,6 +336,7 @@ const no: Dict = {
   plan_p_filters: "Personlige filtre for allergier og ting du vil unngå",
   plan_p_photo: "Fotoskanning av ingredienslisten når varen mangler strekkode",
   plan_p_history: "Lengre historikk og bedre støtte uten nett",
+  footer_shared: "Varene du skanner og scoren de får, er også med på å bygge opp den felles varedatabasen vår – helt anonymt, uten noe om deg.",
 };
 
 const pl: Dict = {
@@ -490,6 +492,7 @@ const pl: Dict = {
   plan_p_filters: "Osobiste filtry: alergie i składniki, których unikasz",
   plan_p_photo: "Skan zdjęcia składu, gdy produkt nie ma kodu kreskowego",
   plan_p_history: "Dłuższa historia i lepsze działanie offline",
+  footer_shared: "Skanowane produkty i ich wyniki pomagają też rozwijać naszą wspólną bazę produktów – anonimowo, bez żadnych danych o Tobie.",
 };
 
 const de: Dict = {
@@ -645,6 +648,7 @@ const de: Dict = {
   plan_p_filters: "Persönliche Filter für Allergien und alles, was du meiden möchtest",
   plan_p_photo: "Foto-Scan der Zutatenliste, wenn kein Barcode vorhanden ist",
   plan_p_history: "Längerer Verlauf und bessere Offline-Nutzung",
+  footer_shared: "Die gescannten Produkte und ihre Scores helfen außerdem, unsere gemeinsame Produktdatenbank aufzubauen – anonym und ohne Angaben zu dir.",
 };
 
 const DICT: Record<Lang, Dict> = { en, no, pl, de };

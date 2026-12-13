@@ -24,3 +24,12 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Shared scan database (owner's Cloudflare service)
+
+The app can feed a shared product database that runs outside this project:
+
+- `VITE_SCAN_API_URL` set: the app calls `GET {url}/api/scan/{ean}?lang=&goal=` for every scan and expects a `ScanResult` (see `src/lib/scoring.ts`). The service saves what it wants from each call.
+- `VITE_SCAN_COLLECT_URL` set (and `VITE_SCAN_API_URL` not set): the in-app engine scores the product and the browser sends `POST {url}/api/scans` with a JSON body `{ "scannedAt": "<ISO time>", "result": <ScanResult> }`, sent as `Content-Type: text/plain`. The service must answer with `Access-Control-Allow-Origin` for the site's origin. The call is best effort; failures are ignored.
+
+Neither call carries anything about the visitor. With neither variable set, nothing is sent.

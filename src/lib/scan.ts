@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { Lang } from "./i18n";
+import { reportScan } from "./collect";
 import { fetchOffProduct } from "./off";
 import { scoreProduct, type Goal, type Product, type ScanResult } from "./scoring";
 import { cacheProduct, getCachedProduct } from "./storage";
@@ -30,7 +31,10 @@ export async function getScan(ean: string, lang: Lang, goal: Goal): Promise<Scan
     return (await response.json()) as ScanResult;
   }
   const product = await loadProduct(ean);
-  return product ? scoreProduct(product, goal, lang) : null;
+  if (!product) return null;
+  const result = scoreProduct(product, goal, lang);
+  reportScan(result);
+  return result;
 }
 
 export const scanQueryOptions = (ean: string, lang: Lang, goal: Goal) =>
