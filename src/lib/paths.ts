@@ -18,6 +18,12 @@ export function compareLink(lang: Lang) {
     : { to: "/$lang/compare" as const, params: { lang } };
 }
 
+export function helpLink(lang: Lang) {
+  return lang === "en"
+    ? { to: "/help" as const }
+    : { to: "/$lang/help" as const, params: { lang } };
+}
+
 export function productLink(lang: Lang, ean: string, goal: Goal) {
   return lang === "en"
     ? { to: "/product/$ean" as const, params: { ean }, search: goalSearch(goal) }

@@ -10,7 +10,7 @@ import { isLang, t } from "@/lib/i18n";
 import { setStoredLang, useShelf } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
 
-import { homeLink, compareLink } from "@/lib/paths";
+import { homeLink, compareLink, helpLink } from "@/lib/paths";
 const navLink =
   "border-b-4 border-transparent px-1 py-2 font-bold transition-colors hover:border-border focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring";
 const navActive = { className: "border-rule!" };
@@ -47,6 +47,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 {shelf.length}
               </span>
             )}
+          </Link>
+          <Link {...helpLink(lang)} activeProps={navActive} className={navLink}>
+            {t(lang, "nav_help")}
           </Link>
         </nav>
       </header>
