@@ -43,5 +43,5 @@ use the editor.
 - Page content and site chrome live in shared `src/components/*Page.tsx` and `SiteLayout.tsx`; route modules own loaders and metadata. Why: unprefixed and localized editions must stay identical in behavior.
 - Use `src/lib/paths.ts` for language-aware navigation and metadata URLs. Why: English links must never gain an `/en` prefix.
 - Pro price strings per language live only in `src/lib/pricing.ts`, and plan copy in `t()`; `PlansSection.tsx` renders both. Why: prices change in one place and stay out of translations.
-- Pro access is decided only by `useHasPro()` in `src/lib/pro.ts`; the owner's unlock code is checked by `src/lib/unlock.functions.ts` against the `PRO_UNLOCK_CODE` secret and never ships to the browser. Why: one switch for locking Pro later, and the code stays private.
+- Pro access is decided only by `useHasPro()` in `src/lib/pro.ts`; the owner's unlock code is checked by `src/lib/unlock.functions.ts` against the `PRO_UNLOCK_CODE` and `PRO_UNLOCK_CODE_SON` secrets and never ships to the browser. Why: one switch for locking Pro later, and the code stays private.
 - The code unlock is Norwegian-only (`canUnlockPro`), so its texts live in `NO_UNLOCK` in `src/lib/i18n.ts` instead of the four-language dictionary. Why: the owner wants it invisible in other editions.

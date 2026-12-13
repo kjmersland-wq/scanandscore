@@ -12,8 +12,14 @@ function sameText(a: string, b: string) {
 export const checkUnlockCode = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ code: z.string().max(200), lang: z.string().max(5) }).parse(d))
   .handler(({ data }) => {
-    const expected = process.env["PRO_UNLOCK_CODE"]?.trim();
+    // One personal code each for the owner and his son; either one unlocks.
+    const codes = [process.env["PRO_UNLOCK_CODE"], process.env["PRO_UNLOCK_CODE_SON"]];
     const code = data.code.trim();
-    const ok = canUnlockPro(data.lang) && !!expected && code.length > 0 && sameText(code, expected);
+    let match = false;
+    for (const value of codes) {
+      const expected = value?.trim();
+      if (expected && sameText(code, expected)) match = true;
+    }
+    const ok = canUnlockPro(data.lang) && code.length > 0 && match;
     return { ok };
   });
