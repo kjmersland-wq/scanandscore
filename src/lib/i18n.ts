@@ -179,6 +179,9 @@ const en = {
   plan_p_history: "Longer history and better offline support",
   footer_shared: "The products you scan and their scores also help grow our shared product database – anonymously, with nothing about you.",
   footer_owner: "Developed and operated by © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Poland",
+  share_title: "Know someone who’d like this? Share it",
+  share_copy: "Copy link",
+  share_copied: "Link copied",
 };
 
 export type TKey = keyof typeof en;
@@ -339,6 +342,9 @@ const no: Dict = {
   plan_p_history: "Lengre historikk og bedre støtte uten nett",
   footer_shared: "Varene du skanner og scoren de får, er også med på å bygge opp den felles varedatabasen vår – helt anonymt, uten noe om deg.",
   footer_owner: "Utviklet og drevet av © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Polen",
+  share_title: "Kjenner du noen som vil like dette? Del det gjerne",
+  share_copy: "Kopier lenke",
+  share_copied: "Lenken er kopiert",
 };
 
 const pl: Dict = {
@@ -496,6 +502,9 @@ const pl: Dict = {
   plan_p_history: "Dłuższa historia i lepsze działanie offline",
   footer_shared: "Skanowane produkty i ich wyniki pomagają też rozwijać naszą wspólną bazę produktów – anonimowo, bez żadnych danych o Tobie.",
   footer_owner: "Stworzone i prowadzone przez © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Polska",
+  share_title: "Znasz kogoś, komu to się spodoba? Podziel się",
+  share_copy: "Kopiuj link",
+  share_copied: "Link skopiowany",
 };
 
 const de: Dict = {
@@ -653,6 +662,9 @@ const de: Dict = {
   plan_p_history: "Längerer Verlauf und bessere Offline-Nutzung",
   footer_shared: "Die gescannten Produkte und ihre Scores helfen außerdem, unsere gemeinsame Produktdatenbank aufzubauen – anonym und ohne Angaben zu dir.",
   footer_owner: "Entwickelt und betrieben von © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Polen",
+  share_title: "Kennst du jemanden, dem das gefällt? Teile es gern",
+  share_copy: "Link kopieren",
+  share_copied: "Link kopiert",
 };
 
 const DICT: Record<Lang, Dict> = { en, no, pl, de };

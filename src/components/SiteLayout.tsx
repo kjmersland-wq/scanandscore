@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
+import { ShareRow } from "@/components/ShareRow";
 import { ProUnlockFromUrl } from "@/components/ProUnlock";
 import { canUnlockPro } from "@/lib/pro";
 import { SHARES_SCANS } from "@/lib/collect";
@@ -53,6 +54,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         {canUnlockPro(lang) && <ProUnlockFromUrl />}
         {children}
       </main>
+      <ShareRow lang={lang} />
       <footer className="border-t-2 border-rule">
         <p className="mx-auto max-w-3xl px-4 py-5 text-sm text-muted-foreground">
           {t(lang, "footer")}
