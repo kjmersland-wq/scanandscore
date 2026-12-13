@@ -8,6 +8,7 @@ defined in `src/lib/scoring.ts`. The engine is a 1:1 port of that file, bugs inc
 | 200 | `ScanResult` |
 | 400 | invalid barcode |
 | 404 | not in Open Food Facts |
+| 429 | the shared Open Food Facts budget is used up (`Retry-After: 60`) |
 | 502 | Open Food Facts unavailable and nothing cached |
 
 ## Deploy
@@ -28,12 +29,17 @@ Local run: apply the migration with `--local`, then `uv run pywrangler dev -c wr
 
 ## Cache
 
-D1 keeps the raw Open Food Facts fields: found products for 7 days, unknown barcodes for
-1 hour. If Open Food Facts fails, an expired entry is served. Scores are computed on every
+D1 keeps the raw Open Food Facts fields: found products for 30 days, unknown barcodes for
+6 hours. If Open Food Facts fails or the budget is used up, an expired entry is served. Scores are computed on every
 request. The `X-Cache` header says `hit`, `miss` or `stale`.
 
 The same cached product, goal and language always give the same bytes. A product's score can
 change when its data changes in Open Food Facts and the cache entry is refreshed.
+
+## Open Food Facts limit
+
+All Worker instances share a budget of 14 calls per minute (`OFF_PER_MINUTE`), counted in D1.
+Add your e-mail as the secret `OFF_CONTACT`; it is sent in the `User-Agent` and stays out of git.
 
 ## Tests
 

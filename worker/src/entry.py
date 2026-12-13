@@ -6,15 +6,35 @@ from js import AbortSignal
 from workers import Response, WorkerEntrypoint, fetch
 
 from off import extract_raw, product_url
-from service import UpstreamError, handle
+from service import RateLimited, UpstreamError, handle
 
 DEFAULT_USER_AGENT = "ScanAndScore/1.0 (https://scanandscore.com)"
 TIMEOUT_MS = 8000
+# Open Food Facts allows 15 product reads per minute per IP address. Stay just below.
+DEFAULT_PER_MINUTE = 14
 
 
 class D1Store:
-    def __init__(self, db):
+    def __init__(self, db, per_minute=DEFAULT_PER_MINUTE):
         self.db = db
+        self.per_minute = per_minute
+
+    async def reserve(self):
+        # Only removes this table's own counter rows that are older than the window.
+        await self.db.prepare("DELETE FROM off_calls WHERE at <= unixepoch() - 60").run()
+        # One statement, so two Workers cannot both take the last slot.
+        result = await (
+            self.db.prepare(
+                "INSERT INTO off_calls (at) SELECT unixepoch() "
+                "WHERE (SELECT COUNT(*) FROM off_calls WHERE at > unixepoch() - 60) < ?1 "
+                "RETURNING at"
+            )
+            .bind(self.per_minute)
+            .all()
+        )
+        rows = result.results
+        rows = rows.to_py() if hasattr(rows, "to_py") else rows
+        return len(rows) == 1
 
     async def get(self, ean):
         result = await (
@@ -44,7 +64,11 @@ class D1Store:
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
+        # OFF_CONTACT is a secret, so the e-mail address stays out of the public repository.
+        contact = getattr(self.env, "OFF_CONTACT", None)
         user_agent = getattr(self.env, "OFF_USER_AGENT", None) or DEFAULT_USER_AGENT
+        if contact:
+            user_agent = f"ScanAndScore/1.0 ({contact})"
 
         async def fetch_raw(ean):
             try:
@@ -55,6 +79,8 @@ class Default(WorkerEntrypoint):
                 )
                 if response.status == 404:
                     return None
+                if response.status == 429:
+                    raise RateLimited("Open Food Facts answered 429")
                 if response.status != 200:
                     raise UpstreamError(f"status {response.status}")
                 return extract_raw(json.loads(await response.text()))
@@ -63,7 +89,8 @@ class Default(WorkerEntrypoint):
             except Exception as error:  # network error, timeout or a body that is not JSON
                 raise UpstreamError(str(error)) from error
 
+        per_minute = int(getattr(self.env, "OFF_PER_MINUTE", None) or DEFAULT_PER_MINUTE)
         status, body, headers = await handle(
-            str(request.method), str(request.url), D1Store(self.env.DB), fetch_raw
+            str(request.method), str(request.url), D1Store(self.env.DB, per_minute), fetch_raw
         )
         return Response(None if status == 204 else body.decode("utf-8"), status=status, headers=headers)

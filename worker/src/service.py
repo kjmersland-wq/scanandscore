@@ -1,6 +1,7 @@
 """The request logic, free of Cloudflare imports so that it can be tested with plain Python.
 
-`store` has async get(ean) -> (raw | None, age_in_seconds) | None and async put(ean, raw).
+`store` has async get(ean) -> (raw | None, age_in_seconds) | None, async put(ean, raw) and
+async reserve() -> bool, which takes one slot of the shared Open Food Facts budget.
 `fetch_raw(ean)` is async, returns the raw product or None, and raises UpstreamError.
 """
 
@@ -11,12 +12,17 @@ from ean import normalize_ean
 from off import to_product
 from scoring import LANGS, parse_goal, score_product
 
-FOUND_TTL = 7 * 24 * 3600
-MISSING_TTL = 3600  # short: a new product should show up soon after someone adds it
+FOUND_TTL = 30 * 24 * 3600
+MISSING_TTL = 6 * 3600  # shorter: a new product should show up soon after someone adds it
+RETRY_AFTER = 60
 
 
 class UpstreamError(Exception):
     pass
+
+
+class RateLimited(UpstreamError):
+    """The Open Food Facts budget for this minute is used up, or it answered 429."""
 
 
 def dumps(value) -> bytes:
@@ -37,6 +43,13 @@ async def load_raw(ean, store, fetch_raw):
         if age < (MISSING_TTL if raw is None else FOUND_TTL):
             return raw, "hit"
     try:
+        try:
+            allowed = await store.reserve()
+        except Exception as error:  # noqa: BLE001 - without a counter, do not risk a ban
+            print(f"budget check failed: {error}")
+            allowed = False
+        if not allowed:
+            raise RateLimited("local budget used up")
         raw = await fetch_raw(ean)
     except UpstreamError:
         if cached is not None:
@@ -54,6 +67,7 @@ async def handle(method: str, url: str, store, fetch_raw):
     headers = {
         "Content-Type": "application/json; charset=utf-8",
         "Access-Control-Allow-Origin": "*",
+        "Access-Control-Expose-Headers": "X-Cache, Retry-After",
         "Cache-Control": "no-store",
     }
 
@@ -82,6 +96,10 @@ async def handle(method: str, url: str, store, fetch_raw):
 
     try:
         raw, cache_state = await load_raw(ean, store, fetch_raw)
+    except RateLimited as limited:
+        print(f"rate limited: {limited}")
+        headers["Retry-After"] = str(RETRY_AFTER)
+        return error(429, "rate_limited")
     except UpstreamError as upstream:
         print(f"Open Food Facts failed: {upstream}")
         return error(502, "upstream_unavailable")

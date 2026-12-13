@@ -7,7 +7,7 @@ import sys
 import types
 from pathlib import Path
 
-MIGRATION = Path(__file__).resolve().parents[1] / "migrations" / "0001_product_cache.sql"
+MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 
 
 class Statement:
@@ -28,7 +28,8 @@ class Database:
     def __init__(self):
         self.db = sqlite3.connect(":memory:")
         self.db.row_factory = sqlite3.Row
-        self.db.executescript(MIGRATION.read_text())
+        for migration in sorted(MIGRATIONS.glob("*.sql")):
+            self.db.executescript(migration.read_text())
 
     def prepare(self, sql):
         return Statement(self.db, sql)
@@ -42,7 +43,7 @@ class FakeResponse:
         return self.body
 
 
-def test_worker_fetches_once_then_reads_d1(monkeypatch):
+def load_entry(monkeypatch):
     calls = []
 
     async def fake_fetch(url, **options):
@@ -58,6 +59,25 @@ def test_worker_fetches_once_then_reads_d1(monkeypatch):
     monkeypatch.delitem(sys.modules, "entry", raising=False)
     import entry
 
+    return entry, calls
+
+
+def test_budget_is_shared_and_refills_after_a_minute(monkeypatch):
+    entry, _ = load_entry(monkeypatch)
+    database = Database()
+    first, second = entry.D1Store(database, 3), entry.D1Store(database, 3)
+
+    async def take(store, times):
+        return [await store.reserve() for _ in range(times)]
+
+    assert asyncio.run(take(first, 2)) == [True, True]
+    assert asyncio.run(take(second, 2)) == [True, False]
+    database.db.execute("UPDATE off_calls SET at = at - 61")
+    assert asyncio.run(take(second, 1)) == [True]
+
+
+def test_worker_fetches_once_then_reads_d1(monkeypatch):
+    entry, calls = load_entry(monkeypatch)
     worker = entry.Default()
     worker.env = types.SimpleNamespace(DB=Database())
     request = types.SimpleNamespace(method="GET", url="https://api.test/api/scan/5901234123457?lang=no")
@@ -68,3 +88,12 @@ def test_worker_fetches_once_then_reads_d1(monkeypatch):
     assert first.body == second.body
     assert json.loads(first.body)["product"]["name"] == "Brød"
     assert calls[0][1].startswith("ScanAndScore/")
+
+
+def test_contact_secret_goes_into_the_user_agent(monkeypatch):
+    entry, calls = load_entry(monkeypatch)
+    worker = entry.Default()
+    worker.env = types.SimpleNamespace(DB=Database(), OFF_CONTACT="post@example.com")
+    request = types.SimpleNamespace(method="GET", url="https://api.test/api/scan/5901234123457")
+    asyncio.run(worker.fetch(request))
+    assert calls[0][1] == "ScanAndScore/1.0 (post@example.com)"

@@ -8,8 +8,13 @@ RAW = {"product_name": "Brød", "nova_group": 3, "nutriments": {"sugars_100g": "
 
 
 class Store:
-    def __init__(self, entry=None, broken=False):
-        self.entry, self.broken, self.saved = entry, broken, []
+    def __init__(self, entry=None, broken=False, budget=True):
+        self.entry, self.broken, self.saved, self.budget = entry, broken, [], budget
+
+    async def reserve(self):
+        if self.broken:
+            raise RuntimeError("D1 down")
+        return self.budget
 
     async def get(self, ean):
         if self.broken:
@@ -66,8 +71,16 @@ def test_upstream_failure_without_cache_is_502():
     assert call(Store(), UpstreamError("timeout"))[0] == 502
 
 
-def test_broken_cache_does_not_break_the_scan():
-    assert call(Store(broken=True))[0] == 200
+def test_broken_database_never_calls_open_food_facts_unmetered():
+    status, _, _, calls = call(Store(broken=True))
+    assert (status, calls) == (429, 0)
+
+
+def test_used_up_budget_serves_stale_data_or_429():
+    status, _, headers, calls = call(Store((RAW, FOUND_TTL + 1), budget=False))
+    assert (status, calls, headers["X-Cache"]) == (200, 0, "stale")
+    status, body, headers, calls = call(Store(budget=False))
+    assert (status, calls, headers["Retry-After"], body["error"]) == (429, 0, "60", "rate_limited")
 
 
 def test_bad_requests():
