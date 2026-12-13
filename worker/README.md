@@ -1,0 +1,49 @@
+# Scan & Score scoring API (Cloudflare Python Worker)
+
+`GET /api/scan/{ean}?lang=en|no|de|pl&goal=clean|satiety|lowcarb` returns the `ScanResult`
+defined in `src/lib/scoring.ts`. The engine is a 1:1 port of that file, bugs included.
+
+| Status | Meaning |
+|---|---|
+| 200 | `ScanResult` |
+| 400 | invalid barcode |
+| 404 | not in Open Food Facts |
+| 502 | Open Food Facts unavailable and nothing cached |
+
+## Deploy
+
+Needs [uv](https://docs.astral.sh/uv/) and Node. Run from this folder.
+
+```sh
+npx wrangler login
+npx wrangler d1 create scanandscore          # copy database_id into wrangler.jsonc
+npx wrangler d1 migrations apply DB --remote -c wrangler.jsonc
+uv run pywrangler deploy -c wrangler.jsonc
+```
+
+Then set `VITE_SCAN_API_URL` to the Worker's address in the frontend build.
+`-c wrangler.jsonc` avoids a clash with the config a frontend build leaves in `../.wrangler`.
+
+Local run: apply the migration with `--local`, then `uv run pywrangler dev -c wrangler.jsonc`.
+
+## Cache
+
+D1 keeps the raw Open Food Facts fields: found products for 7 days, unknown barcodes for
+1 hour. If Open Food Facts fails, an expired entry is served. Scores are computed on every
+request. The `X-Cache` header says `hit`, `miss` or `stale`.
+
+The same cached product, goal and language always give the same bytes. A product's score can
+change when its data changes in Open Food Facts and the cache entry is refreshed.
+
+## Tests
+
+```sh
+uv run pytest                                                      # from worker/
+bun worker/tools/parity_cases.ts 40000 1 | python3 worker/tools/parity_check.py   # from the root
+```
+
+`src/tables.py` is generated. After changing additives or `f_*`/`h_*` texts in TypeScript, run
+`bun worker/tools/generate_tables.ts`. After changing `scoring.ts`, change `scoring.py` and run
+the parity check.
+
+`bun run lint` at the root also scans `worker/.venv*` if they exist; delete them before linting.
