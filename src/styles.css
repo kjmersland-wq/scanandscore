@@ -30,6 +30,17 @@
  */
 
 @theme inline {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-rule: var(--rule);
+  --color-score-great: var(--score-great);
+  --color-score-great-foreground: var(--score-great-foreground);
+  --color-score-ok: var(--score-ok);
+  --color-score-ok-foreground: var(--score-ok-foreground);
+  --color-score-limit: var(--score-limit);
+  --color-score-limit-foreground: var(--score-limit-foreground);
+  --color-score-avoid: var(--score-avoid);
+  --color-score-avoid-foreground: var(--score-avoid-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -73,39 +84,49 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  /* Food-label look: warm paper, ink rules, one deep green. */
+  --radius: 0.375rem;
+  --background: oklch(0.972 0.014 95);
+  --foreground: oklch(0.21 0.03 160);
+  --card: oklch(0.995 0.005 95);
+  --card-foreground: oklch(0.21 0.03 160);
+  --popover: oklch(0.995 0.005 95);
+  --popover-foreground: oklch(0.21 0.03 160);
+  --primary: oklch(0.38 0.09 158);
+  --primary-foreground: oklch(0.98 0.012 95);
+  --secondary: oklch(0.935 0.022 98);
+  --secondary-foreground: oklch(0.21 0.03 160);
+  --muted: oklch(0.935 0.022 98);
+  --muted-foreground: oklch(0.44 0.03 155);
+  --accent: oklch(0.9 0.17 122);
+  --accent-foreground: oklch(0.21 0.03 160);
+  --destructive: oklch(0.52 0.2 27);
+  --destructive-foreground: oklch(0.98 0.012 95);
+  --border: oklch(0.21 0.03 160 / 16%);
+  --input: oklch(0.21 0.03 160 / 35%);
+  --ring: oklch(0.38 0.09 158);
+  --rule: oklch(0.21 0.03 160);
+  --score-great: oklch(0.5 0.14 152);
+  --score-great-foreground: oklch(0.98 0.012 95);
+  --score-ok: oklch(0.8 0.17 118);
+  --score-ok-foreground: oklch(0.21 0.03 160);
+  --score-limit: oklch(0.78 0.16 72);
+  --score-limit-foreground: oklch(0.21 0.03 160);
+  --score-avoid: oklch(0.52 0.2 27);
+  --score-avoid-foreground: oklch(0.98 0.012 95);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: oklch(0.972 0.014 95);
+  --sidebar-foreground: oklch(0.21 0.03 160);
+  --sidebar-primary: oklch(0.38 0.09 158);
+  --sidebar-primary-foreground: oklch(0.98 0.012 95);
+  --sidebar-accent: oklch(0.935 0.022 98);
+  --sidebar-accent-foreground: oklch(0.21 0.03 160);
+  --sidebar-border: oklch(0.21 0.03 160 / 16%);
+  --sidebar-ring: oklch(0.38 0.09 158);
 }
 
 .dark {
@@ -152,5 +173,33 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+/* Heavy condensed headline, like the title of a nutrition label. */
+@utility label-title {
+  font-weight: 900;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+/* Label box: ink outline with a thick top rule. */
+@utility label-box {
+  background-color: var(--card);
+  border: 2px solid var(--rule);
+  border-top-width: 8px;
+  border-radius: var(--radius);
+}
+
+@keyframes scan-line {
+  0%, 100% { transform: translateY(-36px); }
+  50% { transform: translateY(36px); }
+}
+@utility animate-scan-line {
+  animation: scan-line 2s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }

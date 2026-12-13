@@ -1,0 +1,44 @@
+import { queryOptions } from "@tanstack/react-query";
+import { HTML_LANG, LANGS, type Lang } from "./i18n";
+import { getRequestOrigin } from "./origin.functions";
+
+export const originQueryOptions = queryOptions({
+  queryKey: ["origin"],
+  queryFn: () => (typeof window === "undefined" ? getRequestOrigin() : window.location.origin),
+  staleTime: Infinity,
+});
+
+/** Title, description, share tags, canonical and hreflang alternates for a localized page. */
+export function localizedHead(opts: {
+  lang: Lang;
+  /** Path after the language prefix, e.g. "" or "/compare". */
+  path: string;
+  title: string;
+  description: string;
+  origin: string | undefined;
+  image?: string | null;
+}) {
+  const { lang, path, title, description, origin, image } = opts;
+  const meta = [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+    ...(image
+      ? [
+          { property: "og:image", content: image },
+          { name: "twitter:image", content: image },
+        ]
+      : []),
+  ];
+  const links = origin
+    ? [
+        { rel: "canonical", href: `${origin}/${lang}${path}` },
+        ...LANGS.map((l) => ({ rel: "alternate", hrefLang: HTML_LANG[l], href: `${origin}/${l}${path}` })),
+        { rel: "alternate", hrefLang: "x-default", href: `${origin}/en${path}` },
+      ]
+    : [];
+  return { meta, links };
+}

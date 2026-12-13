@@ -1,0 +1,15 @@
+{
+  "name": "PureScan",
+  "short_name": "PureScan",
+  "description": "Scan food barcodes and get a transparent 0–100 score. No login, no ads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f5ea",
+  "theme_color": "#1d5a3c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

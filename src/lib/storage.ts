@@ -1,0 +1,112 @@
+// Everything the visitor saves stays in this browser: no account, no server copy.
+import { useSyncExternalStore } from "react";
+import { parseGoal, type Goal, type Grade, type Product } from "./scoring";
+
+const listeners = new Set<() => void>();
+const cache = new Map<string, { raw: string | null; value: unknown }>();
+
+function read<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(key);
+  } catch {
+    return fallback;
+  }
+  const hit = cache.get(key);
+  if (hit && hit.raw === raw) return hit.value as T;
+  let value = fallback;
+  if (raw !== null) {
+    try {
+      value = JSON.parse(raw) as T;
+    } catch {
+      value = fallback;
+    }
+  }
+  cache.set(key, { raw, value });
+  return value;
+}
+
+function write<T>(key: string, value: T) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage full or blocked: the app still works, it just forgets.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function useStored<T>(key: string, fallback: T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => read(key, fallback),
+    () => fallback,
+  );
+}
+
+// --- Goal ---
+const GOAL_KEY = "ps:goal";
+export const useGoal = (): Goal => parseGoal(useStored<string>(GOAL_KEY, "clean"));
+export const setGoal = (goal: Goal) => write(GOAL_KEY, goal);
+
+// --- Language last used (for the redirect from "/") ---
+const LANG_KEY = "ps:lang";
+export const getStoredLang = () => read<string | null>(LANG_KEY, null);
+export const setStoredLang = (lang: string) => {
+  if (getStoredLang() !== lang) write(LANG_KEY, lang);
+};
+
+// --- Shelf comparison: up to 3 barcodes ---
+export const SHELF_MAX = 3;
+const SHELF_KEY = "ps:shelf";
+const EMPTY_SHELF: string[] = [];
+export const useShelf = () => useStored<string[]>(SHELF_KEY, EMPTY_SHELF);
+
+/** Adds or removes a product; returns false when the shelf is full. */
+export function toggleShelf(ean: string): boolean {
+  const shelf = read<string[]>(SHELF_KEY, EMPTY_SHELF);
+  if (shelf.includes(ean)) {
+    write(SHELF_KEY, shelf.filter((code) => code !== ean));
+    return true;
+  }
+  if (shelf.length >= SHELF_MAX) return false;
+  write(SHELF_KEY, [...shelf, ean]);
+  return true;
+}
+
+// --- Recently scanned ---
+export interface RecentItem {
+  ean: string;
+  name: string;
+  brand: string;
+  image: string | null;
+  score: number;
+  grade: Grade;
+}
+const RECENT_KEY = "ps:recent";
+const EMPTY_RECENT: RecentItem[] = [];
+export const useRecent = () => useStored<RecentItem[]>(RECENT_KEY, EMPTY_RECENT);
+export function addRecent(item: RecentItem) {
+  const rest = read<RecentItem[]>(RECENT_KEY, EMPTY_RECENT).filter((r) => r.ean !== item.ean);
+  write(RECENT_KEY, [item, ...rest].slice(0, 12));
+}
+
+// --- Offline cache of looked-up products (most recent 40) ---
+const PRODUCTS_KEY = "ps:products";
+export function getCachedProduct(ean: string): Product | null {
+  return read<Product[]>(PRODUCTS_KEY, []).find((p) => p.ean === ean) ?? null;
+}
+export function cacheProduct(product: Product) {
+  if (typeof window === "undefined") return;
+  const rest = read<Product[]>(PRODUCTS_KEY, []).filter((p) => p.ean !== product.ean);
+  write(PRODUCTS_KEY, [product, ...rest].slice(0, 40));
+}

@@ -1,0 +1,42 @@
+import { queryOptions } from "@tanstack/react-query";
+import type { Lang } from "./i18n";
+import { fetchOffProduct } from "./off";
+import { scoreProduct, type Goal, type Product, type ScanResult } from "./scoring";
+import { cacheProduct, getCachedProduct } from "./storage";
+
+// Set VITE_SCAN_API_URL to the scoring backend's origin to use GET /api/scan/{ean}?lang=&goal=
+// instead of the in-app engine. The backend must return a ScanResult.
+const API_BASE = (import.meta.env["VITE_SCAN_API_URL"] as string | undefined)?.replace(/\/$/, "");
+
+async function loadProduct(ean: string): Promise<Product | null> {
+  const cached = getCachedProduct(ean);
+  try {
+    const product = await fetchOffProduct(ean);
+    if (product) cacheProduct(product);
+    return product;
+  } catch (error) {
+    // Offline or the database is down: fall back to what this device already has.
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+/** Resolves to null when the product is unknown. */
+export async function getScan(ean: string, lang: Lang, goal: Goal): Promise<ScanResult | null> {
+  if (API_BASE) {
+    const response = await fetch(`${API_BASE}/api/scan/${ean}?lang=${lang}&goal=${goal}`);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Scan API responded ${response.status}`);
+    return (await response.json()) as ScanResult;
+  }
+  const product = await loadProduct(ean);
+  return product ? scoreProduct(product, goal, lang) : null;
+}
+
+export const scanQueryOptions = (ean: string, lang: Lang, goal: Goal) =>
+  queryOptions({
+    queryKey: ["scan", ean, lang, goal],
+    queryFn: () => getScan(ean, lang, goal),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
