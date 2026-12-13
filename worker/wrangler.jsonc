@@ -15,7 +15,7 @@
     }
   ],
   "vars": {
-    // Open Food Facts asks for AppName/Version (contact). Put your e-mail here.
+    // Public default. Put the e-mail in the secret OFF_CONTACT, not in this file.
     "OFF_USER_AGENT": "ScanAndScore/1.0 (https://scanandscore.com)"
   }
 }
