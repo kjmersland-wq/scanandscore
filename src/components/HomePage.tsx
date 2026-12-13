@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { GoalPicker } from "@/components/GoalPicker";
 import { PlansSection } from "@/components/PlansSection";
+import { ProUnlockBox } from "@/components/ProUnlock";
+import { canUnlockPro } from "@/lib/pro";
 import { RouteError } from "@/components/route-states";
 import { normalizeEan } from "@/lib/ean";
 import { GRADE_CHIP } from "@/lib/grade";
@@ -136,6 +138,8 @@ export function Home() {
       </section>
 
       <PlansSection lang={lang} onStart={() => setScanning(true)} />
+
+      {canUnlockPro(lang) && <ProUnlockBox />}
 
       {scanning && (
         <BarcodeScanner

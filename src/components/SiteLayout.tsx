@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
+import { ProUnlockFromUrl } from "@/components/ProUnlock";
+import { canUnlockPro } from "@/lib/pro";
 import { isLang, t } from "@/lib/i18n";
 import { setStoredLang, useShelf } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
@@ -47,6 +49,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+        {canUnlockPro(lang) && <ProUnlockFromUrl />}
         {children}
       </main>
       <footer className="border-t-2 border-rule">

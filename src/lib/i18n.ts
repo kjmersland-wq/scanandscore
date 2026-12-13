@@ -657,3 +657,11 @@ export function t(lang: Lang, key: TKey, vars?: Record<string, string | number>)
     return value === undefined ? match : String(value);
   });
 }
+
+// The code unlock exists only in the Norwegian edition, so its texts are Norwegian only.
+export const NO_UNLOCK = {
+  title: "Unlock Pro",
+  label: "Skriv inn kode",
+  done: "Pro er nå aktivert",
+  wrong: "Den koden kjente vi ikke igjen. Prøv gjerne en gang til.",
+} as const;

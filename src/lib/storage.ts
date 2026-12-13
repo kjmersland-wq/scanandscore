@@ -110,3 +110,8 @@ export function cacheProduct(product: Product) {
   const rest = read<Product[]>(PRODUCTS_KEY, []).filter((p) => p.ean !== product.ean);
   write(PRODUCTS_KEY, [product, ...rest].slice(0, 40));
 }
+
+// --- Pro unlocked on this device with the owner's code (stored as the string "true") ---
+const PRO_KEY = "pro_unlocked";
+export const useProUnlocked = () => useStored<boolean>(PRO_KEY, false) === true;
+export const setProUnlocked = () => write(PRO_KEY, true);
