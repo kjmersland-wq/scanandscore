@@ -6,3 +6,5 @@
 - [x] Vis engelsk på /, /compare og /product; behold /no, /de og /pl og videresend /en.
 - [ ] Koble scanandscore.com — venter på eierens bekreftelse i domenekortet og publisering.
 - [ ] Lagre koden i kjmersland-wq/scanandscore på GitHub — venter på bekreftelse av tilkoblingen i prosjektets Git-innstillinger.
+- [x] Vis Gratis og Pro side om side på forsiden, kun årlig pris.
+- [ ] Koble «Oppgrader til Pro» til betaling og lås Pro-funksjonene — venter på eierens valg.

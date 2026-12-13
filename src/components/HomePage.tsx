@@ -3,6 +3,7 @@ import { ScanBarcode } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { GoalPicker } from "@/components/GoalPicker";
+import { PlansSection } from "@/components/PlansSection";
 import { RouteError } from "@/components/route-states";
 import { normalizeEan } from "@/lib/ean";
 import { GRADE_CHIP } from "@/lib/grade";
@@ -133,6 +134,8 @@ export function Home() {
           </ul>
         )}
       </section>
+
+      <PlansSection lang={lang} onStart={() => setScanning(true)} />
 
       {scanning && (
         <BarcodeScanner

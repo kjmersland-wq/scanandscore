@@ -42,3 +42,4 @@ use the editor.
 - Keep the existing `ps:` browser-storage keys across rebrands. Why: a display-name change must not erase saved scans or comparisons.
 - Page content and site chrome live in shared `src/components/*Page.tsx` and `SiteLayout.tsx`; route modules own loaders and metadata. Why: unprefixed and localized editions must stay identical in behavior.
 - Use `src/lib/paths.ts` for language-aware navigation and metadata URLs. Why: English links must never gain an `/en` prefix.
+- Pro price strings per language live only in `src/lib/pricing.ts`, and plan copy in `t()`; `PlansSection.tsx` renders both. Why: prices change in one place and stay out of translations.
