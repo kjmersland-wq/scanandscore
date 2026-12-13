@@ -10,8 +10,7 @@
     {
       "binding": "DB",
       "database_name": "scanandscore-cache",
-      // Replace with the id printed by `npx wrangler d1 create scanandscore-cache`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "495bf161-1d73-4855-80d5-23a9f966b333",
       "migrations_dir": "migrations"
     }
   ],
