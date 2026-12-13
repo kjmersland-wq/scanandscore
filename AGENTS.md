@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- Every page lives under a language prefix (`src/routes/$lang.*.tsx`); `/` only redirects. Why: per-language URLs with hreflang (`localizedHead` in `src/lib/seo.ts`).
+- English pages have no language prefix; Norwegian, German and Polish use `src/routes/$lang.*.tsx`, while `/en` redirects permanently to unprefixed pages. Why: the root domain is the English edition, with consistent language alternates.
 - All visible text goes through `t()` in `src/lib/i18n.ts`, with every key present in each language. Why: the type check fails on a missing translation.
 - `ScanResult` in `src/lib/scoring.ts` is the contract with the external scoring backend; `src/lib/scan.ts` calls `GET {VITE_SCAN_API_URL}/api/scan/{ean}?lang=&goal=` when that variable is set and the in-app engine otherwise. Why: the backend replaces the in-app engine without UI changes.
 - Scoring stays deterministic and pure (no AI calls, no network inside `scoreProduct`); each scoring rule has a test in `src/test/scoring.test.ts`. Why: the score must be transparent and reproducible.
@@ -40,3 +40,5 @@ use the editor.
 
 - Localized canonical and hreflang URLs use the brand domain in `src/lib/seo.ts`, independent of the preview host. Why: previews must not become preferred search addresses.
 - Keep the existing `ps:` browser-storage keys across rebrands. Why: a display-name change must not erase saved scans or comparisons.
+- Page content and site chrome live in shared `src/components/*Page.tsx` and `SiteLayout.tsx`; route modules own loaders and metadata. Why: unprefixed and localized editions must stay identical in behavior.
+- Use `src/lib/paths.ts` for language-aware navigation and metadata URLs. Why: English links must never gain an `/en` prefix.

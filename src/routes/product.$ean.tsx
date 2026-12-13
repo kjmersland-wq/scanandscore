@@ -1,0 +1,45 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { z } from "zod";
+import { ProductPage } from "@/components/ProductPage";
+import { ProductNotFound, RouteError } from "@/components/route-states";
+import { normalizeEan } from "@/lib/ean";
+import { isLang, t } from "@/lib/i18n";
+import { scanQueryOptions } from "@/lib/scan";
+import { parseGoal } from "@/lib/scoring";
+import { localizedHead, originQueryOptions } from "@/lib/seo";
+
+export const Route = createFileRoute("/product/$ean")({
+  validateSearch: z.object({ goal: z.string().optional() }),
+  loaderDeps: ({ search }) => ({ goal: search.goal }),
+  loader: async ({ params, deps, context }) => {
+    const lang = "en";
+    const ean = normalizeEan(params.ean);
+    if (!ean) throw notFound();
+    const [scan, origin] = await Promise.all([
+      context.queryClient.ensureQueryData(scanQueryOptions(ean, lang, parseGoal(deps.goal))),
+      context.queryClient.ensureQueryData(originQueryOptions),
+    ]);
+    if (!scan) throw notFound();
+    const { name, brand, image } = scan.product;
+    return { origin, name, brand, image, score: scan.score };
+  },
+  head: ({ params, loaderData }) => {
+    const lang = "en";
+    if (!loaderData) {
+      return { meta: [{ title: "Scan & Score" }, { name: "robots", content: "noindex" }] };
+    }
+    const product = [loaderData.brand, loaderData.name].filter(Boolean).join(" ");
+    return localizedHead({
+      lang,
+      path: `/product/${params.ean}`,
+      title: `${product} – ${t(lang, "score")} ${loaderData.score}/100 | Scan & Score`,
+      description: `${product}: ${t(lang, "additives")}, ${t(lang, "purity")}, ${t(lang, "processing")}. ${t(lang, "preliminary")}`,
+      origin: loaderData.origin,
+      image: loaderData.image,
+    });
+  },
+  component: ProductPage,
+  errorComponent: RouteError,
+  notFoundComponent: ProductNotFound,
+});
+

@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useParams,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -15,6 +16,8 @@ import { HTML_LANG, t } from "../lib/i18n";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerOfflineSupport } from "../lib/pwa-register";
 import { useLang } from "../lib/use-lang";
+import { SiteLayout } from "../components/SiteLayout";
+import { homeLink, languagePath } from "../lib/paths";
 
 function NotFoundComponent() {
   const lang = useLang();
@@ -28,8 +31,7 @@ function NotFoundComponent() {
         </p>
         <div className="mt-6">
           <Link
-            to="/$lang"
-            params={{ lang }}
+            {...homeLink(lang)}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {t(lang, "home")}
@@ -68,7 +70,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             {t(lang, "retry")}
           </button>
           <a
-            href={`/${lang}`}
+            href={languagePath(lang)}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             {t(lang, "home")}
@@ -140,6 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const params = useParams({ strict: false });
   useEffect(() => {
     void registerOfflineSupport();
   }, []);
@@ -147,7 +150,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {params.lang ? <Outlet /> : <SiteLayout><Outlet /></SiteLayout>}
     </QueryClientProvider>
   );
 }

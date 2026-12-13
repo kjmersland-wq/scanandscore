@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { HTML_LANG, LANGS, type Lang } from "./i18n";
 import { getRequestOrigin } from "./origin.functions";
+import { languagePath } from "./paths";
 
 export const originQueryOptions = queryOptions({
   queryKey: ["origin"],
@@ -36,9 +37,9 @@ export function localizedHead(opts: {
   ];
   const links = origin
     ? [
-        { rel: "canonical", href: `${origin}/${lang}${path}` },
-        ...LANGS.map((l) => ({ rel: "alternate", hrefLang: HTML_LANG[l], href: `${origin}/${l}${path}` })),
-        { rel: "alternate", hrefLang: "x-default", href: `${origin}/en${path}` },
+        { rel: "canonical", href: `${origin}${languagePath(lang, path)}` },
+        ...LANGS.map((l) => ({ rel: "alternate", hrefLang: HTML_LANG[l], href: `${origin}${languagePath(l, path)}` })),
+        { rel: "alternate", hrefLang: "x-default", href: `${origin}${languagePath("en", path)}` },
       ]
     : [];
   return { meta, links };

@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LangRouteImport } from './routes/$lang'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as LangIndexRouteImport } from './routes/$lang.index'
 import { Route as LangCompareRouteImport } from './routes/$lang.compare'
+import { Route as ProductEanRouteImport } from './routes/product.$ean'
 import { Route as LangProductEanRouteImport } from './routes/$lang.product.$ean'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,6 +27,11 @@ const LangRoute = LangRouteImport.update({
   path: '/$lang',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangIndexRoute = LangIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -35,6 +42,11 @@ const LangCompareRoute = LangCompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => LangRoute,
 } as any)
+const ProductEanRoute = ProductEanRouteImport.update({
+  id: '/product/$ean',
+  path: '/product/$ean',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangProductEanRoute = LangProductEanRouteImport.update({
   id: '/product/$ean',
   path: '/product/$ean',
@@ -44,13 +56,17 @@ const LangProductEanRoute = LangProductEanRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$lang': typeof LangRouteWithChildren
+  '/compare': typeof CompareRoute
   '/$lang/compare': typeof LangCompareRoute
+  '/product/$ean': typeof ProductEanRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/product/$ean': typeof LangProductEanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/$lang/compare': typeof LangCompareRoute
+  '/product/$ean': typeof ProductEanRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/product/$ean': typeof LangProductEanRoute
 }
@@ -58,21 +74,37 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$lang': typeof LangRouteWithChildren
+  '/compare': typeof CompareRoute
   '/$lang/compare': typeof LangCompareRoute
+  '/product/$ean': typeof ProductEanRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/product/$ean': typeof LangProductEanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$lang' | '/$lang/compare' | '/$lang/' | '/$lang/product/$ean'
+    | '/'
+    | '/$lang'
+    | '/compare'
+    | '/$lang/compare'
+    | '/product/$ean'
+    | '/$lang/'
+    | '/$lang/product/$ean'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$lang/compare' | '/$lang' | '/$lang/product/$ean'
+  to:
+    | '/'
+    | '/compare'
+    | '/$lang/compare'
+    | '/product/$ean'
+    | '/$lang'
+    | '/$lang/product/$ean'
   id:
     | '__root__'
     | '/'
     | '/$lang'
+    | '/compare'
     | '/$lang/compare'
+    | '/product/$ean'
     | '/$lang/'
     | '/$lang/product/$ean'
   fileRoutesById: FileRoutesById
@@ -80,6 +112,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LangRoute: typeof LangRouteWithChildren
+  CompareRoute: typeof CompareRoute
+  ProductEanRoute: typeof ProductEanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -98,6 +132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$lang/': {
       id: '/$lang/'
       path: '/'
@@ -111,6 +152,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$lang/compare'
       preLoaderRoute: typeof LangCompareRouteImport
       parentRoute: typeof LangRoute
+    }
+    '/product/$ean': {
+      id: '/product/$ean'
+      path: '/product/$ean'
+      fullPath: '/product/$ean'
+      preLoaderRoute: typeof ProductEanRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$lang/product/$ean': {
       id: '/$lang/product/$ean'
@@ -139,6 +187,8 @@ const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LangRoute: LangRouteWithChildren,
+  CompareRoute: CompareRoute,
+  ProductEanRoute: ProductEanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,19 +1,23 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { isLang, pickLang } from "@/lib/i18n";
-import { getPreferredLang } from "@/lib/origin.functions";
-import { getStoredLang } from "@/lib/storage";
+import { createFileRoute } from "@tanstack/react-router";
+import { Home } from "@/components/HomePage";
+import { RouteError } from "@/components/route-states";
+import { isLang, t } from "@/lib/i18n";
+import { localizedHead, originQueryOptions } from "@/lib/seo";
 
-// "/" has no content of its own: every page lives under a language prefix (/pl, /no, /de, /en).
 export const Route = createFileRoute("/")({
-  beforeLoad: async () => {
-    let lang;
-    if (typeof window === "undefined") {
-      lang = await getPreferredLang();
-    } else {
-      // In the browser no network is needed, so the redirect also works offline.
-      const stored = getStoredLang();
-      lang = isLang(stored) ? stored : pickLang(navigator.languages);
-    }
-    throw redirect({ to: "/$lang", params: { lang } });
+  loader: ({ context }) => context.queryClient.ensureQueryData(originQueryOptions),
+  head: ({ loaderData }) => {
+    const lang = "en";
+    return localizedHead({
+      lang,
+      path: "",
+      title: t(lang, "meta_title"),
+      description: t(lang, "meta_description"),
+      origin: loaderData,
+    });
   },
+  component: Home,
+  errorComponent: RouteError,
+  notFoundComponent: () => null,
 });
+

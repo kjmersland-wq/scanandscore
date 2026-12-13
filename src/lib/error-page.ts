@@ -1,4 +1,5 @@
 import { HTML_LANG, t, type Lang } from "./i18n";
+import { languagePath } from "./paths";
 
 export function renderErrorPage(lang: Lang = "en"): string {
   return `<!doctype html>
@@ -24,7 +25,7 @@ export function renderErrorPage(lang: Lang = "en"): string {
       <p>${t(lang, "page_error_text")}</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">${t(lang, "retry")}</button>
-        <a class="secondary" href="/${lang}">${t(lang, "home")}</a>
+        <a class="secondary" href="${languagePath(lang)}">${t(lang, "home")}</a>
       </div>
     </div>
   </body>
