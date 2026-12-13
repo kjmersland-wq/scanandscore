@@ -1,7 +1,7 @@
 {
-  "name": "PureScan",
-  "short_name": "PureScan",
-  "description": "Scan food barcodes and get a transparent 0–100 score. No login, no ads.",
+  "name": "Scan & Score",
+  "short_name": "Scan & Score",
+  "description": "Get to know your food and find what suits you. Barcode scanning, clear scores and easy comparisons. scanandscore.com",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

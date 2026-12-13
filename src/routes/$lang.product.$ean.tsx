@@ -35,13 +35,13 @@ export const Route = createFileRoute("/$lang/product/$ean")({
   head: ({ params, loaderData }) => {
     const lang = isLang(params.lang) ? params.lang : "en";
     if (!loaderData) {
-      return { meta: [{ title: "PureScan" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Scan & Score" }, { name: "robots", content: "noindex" }] };
     }
     const product = [loaderData.brand, loaderData.name].filter(Boolean).join(" ");
     return localizedHead({
       lang,
       path: `/product/${params.ean}`,
-      title: `${product} – ${t(lang, "score")} ${loaderData.score}/100 | PureScan`,
+      title: `${product} – ${t(lang, "score")} ${loaderData.score}/100 | Scan & Score`,
       description: `${product}: ${t(lang, "additives")}, ${t(lang, "purity")}, ${t(lang, "processing")}. ${t(lang, "preliminary")}`,
       origin: loaderData.origin,
       image: loaderData.image,

@@ -18,7 +18,8 @@ export function localizedHead(opts: {
   origin: string | undefined;
   image?: string | null;
 }) {
-  const { lang, path, title, description, origin, image } = opts;
+  const { lang, path, title, description, image } = opts;
+  const origin = "https://scanandscore.com";
   const meta = [
     { title },
     { name: "description", content: description },

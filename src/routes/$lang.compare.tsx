@@ -19,7 +19,7 @@ export const Route = createFileRoute("/$lang/compare")({
     return localizedHead({
       lang,
       path: "/compare",
-      title: `${t(lang, "compare_title")} | PureScan`,
+      title: `${t(lang, "compare_title")} | Scan & Score`,
       description: t(lang, "compare_intro"),
       origin: loaderData,
     });

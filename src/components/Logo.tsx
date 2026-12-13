@@ -12,7 +12,7 @@ export function Logo() {
         </g>
         <rect x="46" y="16" width="5" height="32" className="fill-accent" />
       </svg>
-      <span className="label-title text-2xl">PureScan</span>
+      <span className="label-title text-lg sm:text-2xl">Scan &amp; Score</span>
     </span>
   );
 }

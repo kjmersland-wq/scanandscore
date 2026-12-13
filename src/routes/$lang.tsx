@@ -26,7 +26,7 @@ function LangLayout() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b-2 border-rule bg-card">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pt-3">
-          <Link to="/$lang" params={{ lang }} aria-label="PureScan" className="min-w-0">
+          <Link to="/$lang" params={{ lang }} aria-label="Scan & Score" className="min-w-0">
             <Logo />
           </Link>
           <div className="shrink-0">

@@ -1,5 +1,5 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
-import { HTML_LANG, LANGS, LANG_LABEL, LANG_NAME, type Lang } from "@/lib/i18n";
+import { HTML_LANG, LANGS, LANG_LABEL, LANG_NAME, t, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Same page, other language: swaps the first URL segment. */
@@ -9,7 +9,7 @@ export function LanguageSwitcher({ current }: { current: Lang }) {
   const rest = location.pathname.replace(/^\/[^/]+/, "");
 
   return (
-    <nav aria-label="Language" className="flex rounded-md border-2 border-rule">
+    <nav aria-label={t(current, "language")} className="flex rounded-md border-2 border-rule">
       {LANGS.map((lang) => {
         const href = `/${lang}${rest}${location.searchStr}`;
         return (

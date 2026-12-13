@@ -54,7 +54,7 @@ export async function fetchOffProduct(ean: string): Promise<Product | null> {
   const url = `https://world.openfoodfacts.org/api/v2/product/${ean}.json?fields=${FIELDS}`;
   // Browsers forbid setting User-Agent; Open Food Facts asks server callers to identify themselves.
   const init: RequestInit =
-    typeof window === "undefined" ? { headers: { "User-Agent": "PureScan/0.1 (web app)" } } : {};
+    typeof window === "undefined" ? { headers: { "User-Agent": "Scan & Score/0.1 (web app)" } } : {};
   const response = await fetch(url, init);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Open Food Facts responded ${response.status}`);
