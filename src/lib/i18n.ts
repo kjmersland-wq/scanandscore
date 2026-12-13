@@ -178,6 +178,7 @@ const en = {
   plan_p_photo: "Photo scan of the ingredient list when there’s no barcode",
   plan_p_history: "Longer history and better offline support",
   footer_shared: "The products you scan and their scores also help grow our shared product database – anonymously, with nothing about you.",
+  footer_owner: "Developed and operated by © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Poland",
 };
 
 export type TKey = keyof typeof en;
@@ -337,6 +338,7 @@ const no: Dict = {
   plan_p_photo: "Fotoskanning av ingredienslisten når varen mangler strekkode",
   plan_p_history: "Lengre historikk og bedre støtte uten nett",
   footer_shared: "Varene du skanner og scoren de får, er også med på å bygge opp den felles varedatabasen vår – helt anonymt, uten noe om deg.",
+  footer_owner: "Utviklet og drevet av © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Polen",
 };
 
 const pl: Dict = {
@@ -493,6 +495,7 @@ const pl: Dict = {
   plan_p_photo: "Skan zdjęcia składu, gdy produkt nie ma kodu kreskowego",
   plan_p_history: "Dłuższa historia i lepsze działanie offline",
   footer_shared: "Skanowane produkty i ich wyniki pomagają też rozwijać naszą wspólną bazę produktów – anonimowo, bez żadnych danych o Tobie.",
+  footer_owner: "Stworzone i prowadzone przez © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Polska",
 };
 
 const de: Dict = {
@@ -649,6 +652,7 @@ const de: Dict = {
   plan_p_photo: "Foto-Scan der Zutatenliste, wenn kein Barcode vorhanden ist",
   plan_p_history: "Längerer Verlauf und bessere Offline-Nutzung",
   footer_shared: "Die gescannten Produkte und ihre Scores helfen außerdem, unsere gemeinsame Produktdatenbank aufzubauen – anonym und ohne Angaben zu dir.",
+  footer_owner: "Entwickelt und betrieben von © 2026 Kjell Mersland · ul. Kościuszki 2 m. 6, 09-530 Gąbin, Polen",
 };
 
 const DICT: Record<Lang, Dict> = { en, no, pl, de };

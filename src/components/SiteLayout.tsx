@@ -58,6 +58,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           {t(lang, "footer")}
           {SHARES_SCANS && <> {t(lang, "footer_shared")}</>}
         </p>
+        <p className="mx-auto max-w-3xl px-4 pb-5 text-sm text-muted-foreground">
+          {t(lang, "footer_owner")}
+        </p>
       </footer>
     </div>
   );
