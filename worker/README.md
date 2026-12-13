@@ -22,7 +22,20 @@ npx wrangler d1 migrations apply DB --remote -c wrangler.jsonc
 uv run pywrangler deploy -c wrangler.jsonc
 ```
 
-Then set `VITE_SCAN_API_URL` to the Worker's address in the frontend build.
+Then add your contact address: `npx wrangler secret put OFF_CONTACT -c wrangler.jsonc`.
+
+## Connect the app (Lovable)
+
+1. Merge `python-worker` into `main`. Lovable builds from `main`, and the app needs the
+   browser fallback in `src/lib/scan.ts` before it uses the API.
+2. Add this line to the file `.env` in the project root (create the file if it is missing).
+   `VITE_` values are public and go there, not under Secrets:
+
+   ```
+   VITE_SCAN_API_URL=https://scanandscore-api.<your-subdomain>.workers.dev
+   ```
+
+3. Press Publish in Lovable. The value is built into the app, so it needs a new publish.
 `-c wrangler.jsonc` avoids a clash with the config a frontend build leaves in `../.wrangler`.
 
 Local run: apply the migration with `--local`, then `uv run pywrangler dev -c wrangler.jsonc`.
