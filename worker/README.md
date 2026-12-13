@@ -39,6 +39,8 @@ change when its data changes in Open Food Facts and the cache entry is refreshed
 ## Open Food Facts limit
 
 All Worker instances share a budget of 14 calls per minute (`OFF_PER_MINUTE`), counted in D1.
+When the API answers 429 or 5xx, or cannot be reached, the app looks the product up from the
+visitor's own browser and scores it with the identical TypeScript engine.
 Add your e-mail as the secret `OFF_CONTACT`; it is sent in the `User-Agent` and stays out of git.
 
 ## Tests

@@ -4,7 +4,8 @@
   "main": "src/entry.py",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["python_workers"],
-  "observability": { "enabled": true },
+  // Off on purpose: request logs can hold visitor details, and scans are anonymous.
+  "observability": { "enabled": false },
   "d1_databases": [
     {
       "binding": "DB",
