@@ -132,6 +132,22 @@ describe("Polar webhook", () => {
     expect((await send(body, signed("something else"))).status).toBe(403);
   });
 
+  it("accepts a whsec_ secret, signed with the whole text or with its decoded bytes", async () => {
+    const bytes = Buffer.from("a dummy key used only by this test");
+    const whsec = `whsec_${bytes.toString("base64")}`;
+    const body = order();
+    const seconds = Math.floor(Date.now() / 1000);
+    for (const key of [whsec, bytes]) {
+      const signature = createHmac("sha256", key).update(`evt_1.${seconds}.${body}`);
+      const headers = new Headers({
+        "webhook-id": "evt_1",
+        "webhook-timestamp": String(seconds),
+        "webhook-signature": `v1,${signature.digest("base64")}`,
+      });
+      await expect(verifyWebhook(body, headers, whsec)).resolves.toBe(true);
+    }
+  });
+
   const happy = {
     "/v1/benefit-grants/": () => json({ items: [{ properties: { license_key_id: "lk" } }] }),
     "/v1/license-keys/lk": () => json({ key: "KEY-1234" }),
