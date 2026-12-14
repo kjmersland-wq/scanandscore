@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "scanandscore-api",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["python_workers"],
+  // Off on purpose: request logs can hold visitor details, and scans are anonymous.
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "scanandscore-cache",
+      "database_id": "495bf161-1d73-4855-80d5-23a9f966b333",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Public default. Put the e-mail in the secret OFF_CONTACT, not in this file.
+    "OFF_USER_AGENT": "ScanAndScore/1.0 (https://scanandscore.com)"
+  }
+}

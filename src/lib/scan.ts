@@ -25,10 +25,16 @@ async function loadProduct(ean: string): Promise<Product | null> {
 /** Resolves to null when the product is unknown. */
 export async function getScan(ean: string, lang: Lang, goal: Goal): Promise<ScanResult | null> {
   if (API_BASE) {
-    const response = await fetch(`${API_BASE}/api/scan/${ean}?lang=${lang}&goal=${goal}`);
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`Scan API responded ${response.status}`);
-    return (await response.json()) as ScanResult;
+    const response = await fetch(`${API_BASE}/api/scan/${ean}?lang=${lang}&goal=${goal}`).catch(
+      () => null,
+    );
+    if (response?.status === 404) return null;
+    if (response?.ok) return (await response.json()) as ScanResult;
+    // Rate limited, failing or unreachable: look the product up from this visitor's own address
+    // and score it with the in-app engine, which gives the same result.
+    if (response && response.status < 500 && response.status !== 429) {
+      throw new Error(`Scan API responded ${response.status}`);
+    }
   }
   const product = await loadProduct(ean);
   if (!product) return null;

@@ -1,0 +1,13 @@
+[project]
+name = "scanandscore-api"
+version = "1.0.0"
+description = "Scan & Score scoring backend (Cloudflare Python Worker)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["workers-py", "pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
