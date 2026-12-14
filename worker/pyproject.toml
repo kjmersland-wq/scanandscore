@@ -1,12 +1,12 @@
 [project]
 name = "scanandscore-api"
 version = "1.0.0"
-description = "Scan & Score scoring backend (Cloudflare Python Worker)"
+description = "Scan & Score scoring backend (Python, FastAPI)"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["fastapi>=0.115", "psycopg[binary]>=3.2"]
 
 [dependency-groups]
-dev = ["workers-py", "pytest"]
+dev = ["workers-py", "pytest", "httpx"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

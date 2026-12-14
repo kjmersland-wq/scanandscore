@@ -71,6 +71,19 @@ the parity check.
 
 ## Vercel
 
-`app.py` serves the same API on Vercel (`tool.vercel.entrypoint` in `pyproject.toml`). There is
-no D1 there, so cache and Open Food Facts budget are per instance. Vercel is now the target; the
-Cloudflare setup above is kept until the owner removes it.
+This is what runs in production: the Vercel project `scanandscore-api` (root directory
+`worker`) at https://scanandscore-api.vercel.app. `app.py` is a FastAPI app
+(`tool.vercel.entrypoint` in `pyproject.toml`). There is no D1 there, so the cache and the Open
+Food Facts budget are per instance. The Cloudflare setup above is kept until the owner removes it.
+
+| Route | |
+|---|---|
+| `GET /api/scan/{ean}?lang=&goal=` | what the app calls |
+| `POST /score` | the same, with JSON `{"ean": "...", "lang": "no", "goal": "clean"}` |
+| `GET /health` | `database` is `connected`, `not_configured` or `unreachable` |
+
+## Database
+
+Set `DATABASE_URL` (Neon Postgres, connected through Vercel Storage) to store every successful
+scoring in the table `scans` (`schema.sql`, created on first use). Only the `ScanResult` is
+stored, nothing about the caller. A missing or broken database never fails a scan.

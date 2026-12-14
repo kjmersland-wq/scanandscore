@@ -1,7 +1,8 @@
-"""Vercel entry point: the scoring API as a plain ASGI app.
+"""Vercel entry point: the scoring API as a FastAPI app.
 
 Same request logic as the Cloudflare Worker (src/service.py). Vercel has no D1, so the cache
 and the Open Food Facts budget live in memory and apply per running instance only.
+Scan results are stored in Postgres when DATABASE_URL is set (db.py).
 Cloudflare does not load this file; its entry point is src/entry.py.
 """
 
@@ -14,10 +15,17 @@ import urllib.error
 import urllib.request
 from collections import OrderedDict, deque
 from pathlib import Path
+from urllib.parse import quote, urlencode
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 # The modules in src/ import each other by bare name, as they do on Cloudflare.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
+import db  # noqa: E402
 from off import extract_raw, product_url  # noqa: E402
 from service import RateLimited, UpstreamError, handle  # noqa: E402
 
@@ -81,27 +89,59 @@ async def fetch_raw(ean):
     return await asyncio.to_thread(read_off, ean)
 
 
-async def app(scope, receive, send):
-    if scope["type"] == "lifespan":
-        while True:
-            message = await receive()
-            await send({"type": f"{message['type']}.complete"})
-            if message["type"] == "lifespan.shutdown":
-                return
-    if scope["type"] != "http":
-        return
-    if scope["path"] in ("/", "/health") and scope["method"] in ("GET", "HEAD"):
-        # A health check for people opening the address; the API itself is /api/scan/{ean}.
-        status, headers = 200, {"Content-Type": "application/json; charset=utf-8"}
-        body = json.dumps({"message": "Worker is running", "api": "/api/scan/{ean}?lang=&goal="}).encode()
-    else:
-        url = scope["path"] + "?" + scope.get("query_string", b"").decode("latin-1")
-        status, body, headers = await handle(scope["method"], url, store, fetch_raw)
-    await send(
+app = FastAPI(title="Scan & Score scoring API", docs_url=None, redoc_url=None, openapi_url=None)
+
+CORS = {"Access-Control-Allow-Origin": "*"}
+
+
+class ScoreRequest(BaseModel):
+    ean: str
+    lang: str = "en"
+    goal: str = "clean"
+
+
+async def score(method: str, url: str, save: bool) -> Response:
+    status, body, headers = await handle(method, url, store, fetch_raw)
+    if save and status == 200:
+        await db.save(body)
+    return Response(content=body, status_code=status, headers=headers)
+
+
+@app.api_route("/", methods=["GET", "HEAD"])
+@app.api_route("/health", methods=["GET", "HEAD"])
+async def health():
+    return JSONResponse(
         {
-            "type": "http.response.start",
-            "status": status,
-            "headers": [(name.encode(), value.encode()) for name, value in headers.items()],
-        }
+            "status": "ok",
+            "message": "Worker is running",
+            "api": "/api/scan/{ean}?lang=&goal=",
+            "database": await db.status(),
+        },
+        headers={**CORS, "Cache-Control": "no-store"},
     )
-    await send({"type": "http.response.body", "body": body})
+
+
+@app.post("/score")
+async def post_score(wanted: ScoreRequest):
+    query = urlencode({"lang": wanted.lang, "goal": wanted.goal})
+    return await score("GET", f"/api/scan/{quote(wanted.ean, safe='')}?{query}", save=True)
+
+
+@app.options("/score")
+async def score_preflight():
+    return Response(
+        status_code=204,
+        headers={
+            **CORS,
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+        },
+    )
+
+
+# Everything else, including GET /api/scan/{ean} (what the frontend calls), is answered by
+# the same code as on Cloudflare.
+@app.api_route("/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
+async def scan(request: Request):
+    url = request.url.path + "?" + request.url.query
+    return await score(request.method, url, save=request.method == "GET")

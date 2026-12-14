@@ -1,54 +1,69 @@
-import asyncio
 import json
 
+import pytest
+from fastapi.testclient import TestClient
+
 import app as vercel
+import db
+
+client = TestClient(vercel.app)
 
 
-def call(path, query=b"", method="GET"):
-    sent = []
-
-    async def receive():
-        return {"type": "http.request", "body": b""}
-
-    async def send(message):
-        sent.append(message)
-
-    scope = {"type": "http", "method": method, "path": path, "query_string": query}
-    asyncio.run(vercel.app(scope, receive, send))
-    return sent[0]["status"], sent[1]["body"]
-
-
-def test_scores_a_product_and_caches_it(monkeypatch):
-    calls = []
-
-    def read_off(ean):
-        calls.append(ean)
-        return {"product_name": "Knekkebrod", "nova_group": 1}
-
-    monkeypatch.setattr(vercel, "read_off", read_off)
+@pytest.fixture(autouse=True)
+def fresh(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(vercel, "store", vercel.MemoryStore())
-    for _ in range(2):
-        status, body = call("/api/scan/5901234123457", b"lang=no&goal=clean")
-        assert status == 200
-        assert json.loads(body)["product"]["name"] == "Knekkebrod"
-    assert calls == ["5901234123457"]
+    monkeypatch.setattr(
+        vercel, "read_off", lambda ean: {"product_name": "Knekkebrod", "nova_group": 1}
+    )
+
+
+@pytest.fixture
+def saved(monkeypatch):
+    rows = []
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setattr(db, "insert", lambda body: rows.append(json.loads(body)))
+    return rows
+
+
+def test_get_and_post_give_the_same_result_and_save_it(saved):
+    got = client.get("/api/scan/5901234123457?lang=no&goal=clean")
+    posted = client.post("/score", json={"ean": "5901234123457", "lang": "no", "goal": "clean"})
+    assert got.status_code == posted.status_code == 200
+    assert got.content == posted.content
+    assert got.headers["access-control-allow-origin"] == "*"
+    assert [row["product"]["name"] for row in saved] == ["Knekkebrod", "Knekkebrod"]
+
+
+def test_failed_scans_and_head_are_not_saved(saved, monkeypatch):
+    client.head("/api/scan/5901234123457")
+    assert client.post("/score", json={"ean": "123"}).status_code == 400
+    assert client.post("/score", json={"ean": "../health"}).status_code in (400, 404)
+    assert client.post("/score", json={}).status_code == 422
+    monkeypatch.setattr(vercel, "read_off", lambda ean: None)
+    assert client.get("/api/scan/4006381333931").status_code == 404
+    assert saved == []
+
+
+def test_a_broken_database_does_not_break_scoring(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://nobody@127.0.0.1:1/none")
+    assert client.get("/api/scan/5901234123457").status_code == 200
+    assert client.get("/health").json()["database"] == "unreachable"
 
 
 def test_keeps_within_the_budget(monkeypatch):
-    monkeypatch.setattr(vercel, "read_off", lambda ean: None)
     monkeypatch.setattr(vercel, "store", vercel.MemoryStore(per_minute=0))
-    assert call("/api/scan/5901234123457")[0] == 429
+    assert client.get("/api/scan/5901234123457").status_code == 429
 
 
-def test_root_answers():
-    status, body = call("/")
-    assert status == 200
-    assert json.loads(body)["message"] == "Worker is running"
+def test_health_and_root():
+    for path in ("/", "/health"):
+        body = client.get(path).json()
+        assert body["status"] == "ok"
+        assert body["database"] == "not_configured"
 
 
-def test_unknown_path():
-    assert call("/nothing")[0] == 404
-
-
-def test_health():
-    assert call("/health")[0] == 200
+def test_unknown_path_and_preflight():
+    assert client.get("/nothing").status_code == 404
+    assert client.options("/api/scan/5901234123457").status_code == 204
+    assert "POST" in client.options("/score").headers["access-control-allow-methods"]
