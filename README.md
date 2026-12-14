@@ -45,7 +45,7 @@ Set these on the server. Nothing is for sale and nothing is locked until the thr
 
 | Variable | Value |
 |---|---|
-| `POLAR_ACCESS_TOKEN` | Organization token (secret). Scopes: `checkouts:read`, `checkouts:write`, `benefits:read`, `license_keys:read` |
+| `POLAR_ACCESS_TOKEN` | Organization token (secret). Scopes: `checkouts:read`, `benefits:read`, `license_keys:read` |
 | `POLAR_ORGANIZATION_ID` | Organization ID |
 | `POLAR_PRODUCT_ID` | The yearly €11 product, with a License Keys benefit |
 | `POLAR_SERVER` | `sandbox` for testing; leave out for real sales |
