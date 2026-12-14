@@ -3,6 +3,8 @@ import { Link, notFound, useNavigate, useParams, useSearch } from "@tanstack/rea
 import { Check, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GoalPicker } from "@/components/GoalPicker";
+import { ProLockNotice } from "@/components/ProLockNotice";
+import { useAllowedGoal, useHasPro } from "@/lib/pro";
 import { ProductNotFound, RouteError } from "@/components/route-states";
 import { ScoreGauge } from "@/components/ScoreGauge";
 import { formatAdditiveCode } from "@/lib/additives";
@@ -32,7 +34,8 @@ const outlineButton =
 export function ProductPage() {
   const lang = useLang();
   const params = useParams({ strict: false });
-  const goal = parseGoal(useSearch({ strict: false }).goal);
+  const goal = useAllowedGoal(parseGoal(useSearch({ strict: false }).goal));
+  const hasPro = useHasPro();
   const navigate = useNavigate();
   const ean = normalizeEan(params.ean ?? "") ?? params.ean ?? "";
   const { data } = useSuspenseQuery(scanQueryOptions(ean, lang, goal));
@@ -41,6 +44,7 @@ export function ProductPage() {
   const shelf = useShelf();
   const onShelf = shelf.includes(ean);
   const [shelfFull, setShelfFull] = useState(false);
+  const [shelfLocked, setShelfLocked] = useState(false);
   const { product, score, grade } = data;
 
   useEffect(() => {
@@ -103,7 +107,11 @@ export function ProductPage() {
         <button
           type="button"
           aria-pressed={onShelf}
-          onClick={() => setShelfFull(!toggleShelf(ean))}
+          onClick={() => {
+            // Removing stays possible without Pro; adding does not.
+            if (!hasPro && !onShelf) setShelfLocked(true);
+            else setShelfFull(!toggleShelf(ean));
+          }}
           className={cn(outlineButton, onShelf ? "bg-accent text-accent-foreground" : "bg-card hover:bg-secondary")}
         >
           {onShelf ? <Check className="size-5 shrink-0" /> : <Plus className="size-5 shrink-0" />}
@@ -115,6 +123,11 @@ export function ProductPage() {
         <Link {...homeLink(lang)} className={cn(outlineButton, "bg-primary text-primary-foreground hover:bg-primary/90")}>
           {t(lang, "scan_another")}
         </Link>
+        {shelfLocked && !hasPro && (
+          <div className="sm:col-span-2">
+            <ProLockNotice lang={lang} />
+          </div>
+        )}
         {shelfFull && (
           <p role="alert" className="text-sm font-semibold text-destructive sm:col-span-2">
             {t(lang, "compare_full")}

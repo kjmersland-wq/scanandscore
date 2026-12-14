@@ -5,7 +5,7 @@ import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { GoalPicker } from "@/components/GoalPicker";
 import { PlansSection } from "@/components/PlansSection";
 import { ProUnlockBox } from "@/components/ProUnlock";
-import { canUnlockPro } from "@/lib/pro";
+import { canUnlockPro, useAllowedGoal } from "@/lib/pro";
 import { RouteError } from "@/components/route-states";
 import { normalizeEan } from "@/lib/ean";
 import { GRADE_CHIP } from "@/lib/grade";
@@ -17,7 +17,7 @@ import { useLang } from "@/lib/use-lang";
 import { homeLink, productLink } from "@/lib/paths";
 export function Home() {
   const lang = useLang();
-  const goal = useGoal();
+  const goal = useAllowedGoal(useGoal());
   const recent = useRecent();
   const navigate = useNavigate();
   const [scanning, setScanning] = useState(false);

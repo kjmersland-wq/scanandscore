@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { ProLockNotice } from "@/components/ProLockNotice";
 import { t, type Lang } from "@/lib/i18n";
+import { useHasPro } from "@/lib/pro";
 import { FREE_GOAL, GOALS, type Goal } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +14,10 @@ export function GoalPicker({
   value: Goal;
   onChange: (goal: Goal) => void;
 }) {
+  const hasPro = useHasPro();
+  const [blocked, setBlocked] = useState(false);
   return (
+    <>
     <div role="radiogroup" aria-label={t(lang, "goal_title")} className="grid gap-2 sm:grid-cols-3">
       {GOALS.map((goal) => {
         const active = goal === value;
@@ -21,7 +27,11 @@ export function GoalPicker({
             type="button"
             role="radio"
             aria-checked={active}
-            onClick={() => onChange(goal)}
+            onClick={() => {
+              const locked = goal !== FREE_GOAL && !hasPro;
+              setBlocked(locked);
+              if (!locked) onChange(goal);
+            }}
             className={cn(
               "cursor-pointer rounded-md border-2 p-3 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
               active
@@ -49,5 +59,7 @@ export function GoalPicker({
         );
       })}
     </div>
+    {blocked && !hasPro && <ProLockNotice lang={lang} />}
+    </>
   );
 }

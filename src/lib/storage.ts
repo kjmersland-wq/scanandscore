@@ -115,3 +115,18 @@ export function cacheProduct(product: Product) {
 const PRO_KEY = "pro_unlocked";
 export const useProUnlocked = () => useStored<boolean>(PRO_KEY, false) === true;
 export const setProUnlocked = () => write(PRO_KEY, true);
+
+// --- Pro bought through Polar: the license key activated on this device ---
+export interface License {
+  key: string;
+  /** When Polar last confirmed the key, in milliseconds. */
+  checkedAt: number;
+}
+const LICENSE_KEY = "ps:license";
+export const useLicense = () => useStored<License | null>(LICENSE_KEY, null);
+export const setLicense = (license: License | null) => write(LICENSE_KEY, license);
+
+// --- Whether Pro was for sale when last asked ---
+const SALES_KEY = "ps:sales";
+export const useSalesFlag = () => useStored<boolean>(SALES_KEY, false) === true;
+export const setSalesFlag = (enabled: boolean) => write(SALES_KEY, enabled);

@@ -2,6 +2,8 @@ import { useQueries } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { GoalPicker } from "@/components/GoalPicker";
+import { ProLockNotice } from "@/components/ProLockNotice";
+import { useAllowedGoal, useHasPro } from "@/lib/pro";
 import { RouteError } from "@/components/route-states";
 import { ScoreGauge } from "@/components/ScoreGauge";
 import { GRADE_CHIP } from "@/lib/grade";
@@ -14,8 +16,11 @@ import { useLang } from "@/lib/use-lang";
 import { homeLink, productLink } from "@/lib/paths";
 export function ComparePage() {
   const lang = useLang();
-  const goal = useGoal();
-  const shelf = useShelf();
+  const goal = useAllowedGoal(useGoal());
+  const hasPro = useHasPro();
+  const saved = useShelf();
+  // Without Pro the saved picks stay on the device, but are neither looked up nor shown.
+  const shelf = hasPro ? saved : [];
   // The shelf lives in this browser only, so these lookups cannot run in the route loader.
   const results = useQueries({ queries: shelf.map((ean) => scanQueryOptions(ean, lang, goal)) });
   const scores = results.map((r) => r.data?.score ?? -1);
@@ -30,7 +35,9 @@ export function ComparePage() {
         <p className="mt-2 text-muted-foreground">{t(lang, "compare_intro")}</p>
       </header>
 
-      {shelf.length === 0 ? (
+      {!hasPro ? (
+        <ProLockNotice lang={lang} />
+      ) : shelf.length === 0 ? (
         <div className="rounded-md border-2 border-dashed border-input p-6 text-center">
           <p className="text-muted-foreground">{t(lang, "compare_empty")}</p>
           <Link

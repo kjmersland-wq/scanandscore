@@ -1,5 +1,11 @@
 import { Check } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { LicenseForm } from "@/components/ProLicense";
+import { startCheckout } from "@/lib/billing.functions";
+import { useSalesEnabled } from "@/lib/pro";
+import { useLicense } from "@/lib/storage";
 import { t, type Lang, type TKey } from "@/lib/i18n";
 import { PRO_PRICE } from "@/lib/pricing";
 
@@ -28,9 +34,16 @@ const PRO_SOON: TKey[] = ["plan_p_filters", "plan_p_photo", "plan_p_history"];
 export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => void }) {
   const [notice, setNotice] = useState(false);
   const soon = t(lang, "plan_soon");
+  const sales = useSalesEnabled();
+  const licensed = useLicense() !== null;
+  const start = useServerFn(startCheckout);
+  const checkout = useMutation({
+    mutationFn: () => start({ data: { lang } }),
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
 
   return (
-    <section aria-labelledby="plans-title">
+    <section id="plans" aria-labelledby="plans-title" className="scroll-mt-4">
       <h2 id="plans-title" className="label-title mb-3 text-2xl">
         {t(lang, "plans_title")}
       </h2>
@@ -79,16 +92,28 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
               <Feature key={key} text={t(lang, key)} soon={soon} />
             ))}
           </ul>
-          <button
-            type="button"
-            onClick={() => setNotice(true)}
-            className={`${cta} bg-primary text-primary-foreground hover:bg-primary/90`}
-          >
-            {t(lang, "plan_cta_pro")}
-          </button>
+          {sales && licensed ? (
+            <p className="mt-5 text-center font-extrabold">{t(lang, "pro_active")}</p>
+          ) : (
+            <button
+              type="button"
+              disabled={checkout.isPending || checkout.isSuccess}
+              onClick={() => (sales ? checkout.mutate() : setNotice(true))}
+              className={`${cta} bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60`}
+            >
+              {t(lang, checkout.isPending || checkout.isSuccess ? "pro_opening" : "plan_cta_pro")}
+            </button>
+          )}
           <p role="status" className="mt-3 text-sm font-semibold empty:hidden">
-            {notice ? t(lang, "plan_pro_notice") : ""}
+            {!sales && notice ? t(lang, "plan_pro_notice") : ""}
+            {checkout.isError ? t(lang, "pro_checkout_error") : ""}
           </p>
+          {sales && !licensed && (
+            <>
+              <p className="mt-2 text-sm text-muted-foreground">{t(lang, "pro_payment_note")}</p>
+              <LicenseForm lang={lang} />
+            </>
+          )}
         </article>
       </div>
     </section>

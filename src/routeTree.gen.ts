@@ -18,6 +18,7 @@ import { Route as LangCompareRouteImport } from './routes/$lang.compare'
 import { Route as LangHelpRouteImport } from './routes/$lang.help'
 import { Route as ProductEanRouteImport } from './routes/product.$ean'
 import { Route as LangProductEanRouteImport } from './routes/$lang.product.$ean'
+import { Route as ApiPolarWebhookRouteImport } from './routes/api/polar.webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const LangProductEanRoute = LangProductEanRouteImport.update({
   path: '/product/$ean',
   getParentRoute: () => LangRoute,
 } as any)
+const ApiPolarWebhookRoute = ApiPolarWebhookRouteImport.update({
+  id: '/api/polar/webhook',
+  path: '/api/polar/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/product/$ean': typeof ProductEanRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/product/$ean': typeof LangProductEanRoute
+  '/api/polar/webhook': typeof ApiPolarWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/product/$ean': typeof ProductEanRoute
   '/$lang': typeof LangIndexRoute
   '/$lang/product/$ean': typeof LangProductEanRoute
+  '/api/polar/webhook': typeof ApiPolarWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/product/$ean': typeof ProductEanRoute
   '/$lang/': typeof LangIndexRoute
   '/$lang/product/$ean': typeof LangProductEanRoute
+  '/api/polar/webhook': typeof ApiPolarWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/product/$ean'
     | '/$lang/'
     | '/$lang/product/$ean'
+    | '/api/polar/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/product/$ean'
     | '/$lang'
     | '/$lang/product/$ean'
+    | '/api/polar/webhook'
   id:
     | '__root__'
     | '/'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/product/$ean'
     | '/$lang/'
     | '/$lang/product/$ean'
+    | '/api/polar/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   HelpRoute: typeof HelpRoute
   ProductEanRoute: typeof ProductEanRoute
+  ApiPolarWebhookRoute: typeof ApiPolarWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangProductEanRouteImport
       parentRoute: typeof LangRoute
     }
+    '/api/polar/webhook': {
+      id: '/api/polar/webhook'
+      path: '/api/polar/webhook'
+      fullPath: '/api/polar/webhook'
+      preLoaderRoute: typeof ApiPolarWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -231,6 +251,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   HelpRoute: HelpRoute,
   ProductEanRoute: ProductEanRoute,
+  ApiPolarWebhookRoute: ApiPolarWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

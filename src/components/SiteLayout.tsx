@@ -4,6 +4,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { ShareRow } from "@/components/ShareRow";
 import { ProUnlockFromUrl } from "@/components/ProUnlock";
+import { ProSync } from "@/components/ProLicense";
 import { canUnlockPro } from "@/lib/pro";
 import { SHARES_SCANS } from "@/lib/collect";
 import { isLang, t } from "@/lib/i18n";
@@ -54,6 +55,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </nav>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+        <ProSync lang={lang} />
         {canUnlockPro(lang) && <ProUnlockFromUrl />}
         {children}
       </main>
