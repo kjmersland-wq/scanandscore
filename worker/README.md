@@ -72,4 +72,5 @@ the parity check.
 ## Vercel
 
 `app.py` serves the same API on Vercel (`tool.vercel.entrypoint` in `pyproject.toml`). There is
-no D1 there, so cache and Open Food Facts budget are per instance. Cloudflare is the main target.
+no D1 there, so cache and Open Food Facts budget are per instance. Vercel is now the target; the
+Cloudflare setup above is kept until the owner removes it.

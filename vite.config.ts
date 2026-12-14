@@ -24,7 +24,8 @@ export default defineConfig({
         registerType: "autoUpdate",
         injectRegister: null,
         devOptions: { enabled: false },
-        outDir: "dist/client",
+        // Vercel publishes its own static folder; elsewhere the files stay where they were.
+        outDir: process.env["VERCEL"] ? ".vercel/output/static" : "dist/client",
         filename: "sw.js",
         manifest: false,
         workbox: {

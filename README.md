@@ -34,6 +34,11 @@ The app can feed a shared product database that runs outside this project:
 
 Neither call carries anything about the visitor. With neither variable set, nothing is sent.
 
+## Hosting (Vercel)
+
+The app is a Vercel project with the repository root as Root Directory. No extra build settings
+are needed. `worker/` is a separate Vercel project with Root Directory `worker`.
+
 ## Pro payments (Polar) and email (Resend)
 
 Set these on the server. Nothing is for sale and nothing is locked until the three first are set.
