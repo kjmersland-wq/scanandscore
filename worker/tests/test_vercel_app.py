@@ -48,3 +48,7 @@ def test_root_answers():
 
 def test_unknown_path():
     assert call("/nothing")[0] == 404
+
+
+def test_health():
+    assert call("/health")[0] == 200

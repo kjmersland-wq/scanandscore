@@ -90,7 +90,7 @@ async def app(scope, receive, send):
                 return
     if scope["type"] != "http":
         return
-    if scope["path"] == "/" and scope["method"] in ("GET", "HEAD"):
+    if scope["path"] in ("/", "/health") and scope["method"] in ("GET", "HEAD"):
         # A health check for people opening the address; the API itself is /api/scan/{ean}.
         status, headers = 200, {"Content-Type": "application/json; charset=utf-8"}
         body = json.dumps({"message": "Worker is running", "api": "/api/scan/{ean}?lang=&goal="}).encode()
