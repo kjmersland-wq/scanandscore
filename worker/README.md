@@ -68,3 +68,8 @@ bun worker/tools/parity_cases.ts 40000 1 | python3 worker/tools/parity_check.py 
 the parity check.
 
 `bun run lint` at the root also scans `worker/.venv*` if they exist; delete them before linting.
+
+## Vercel
+
+`app.py` serves the same API on Vercel (`tool.vercel.entrypoint` in `pyproject.toml`). There is
+no D1 there, so cache and Open Food Facts budget are per instance. Cloudflare is the main target.

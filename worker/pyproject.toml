@@ -9,5 +9,8 @@ dependencies = []
 dev = ["workers-py", "pytest"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]
+
+[tool.vercel]
+entrypoint = "app:app"
