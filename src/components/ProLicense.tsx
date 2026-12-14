@@ -25,7 +25,7 @@ function useActivateKey() {
 
 /**
  * Mounted on every page: remembers whether Pro is for sale, activates the key after checkout
- * (?checkout_id=) or from the welcome mail (#license=), and re-checks a stored key once a day.
+ * (?pro=success&checkout_id=) or from the welcome mail (#license=), and re-checks a stored key once a day.
  */
 export function ProSync({ lang }: { lang: Lang }) {
   const sales = useQuery(billingQueryOptions).data?.enabled;
@@ -33,7 +33,7 @@ export function ProSync({ lang }: { lang: Lang }) {
   const redeem = useServerFn(redeemCheckout);
   const check = useServerFn(checkLicense);
   const [status, setStatus] = useState<
-    "pro_activating" | "pro_active" | "pro_pending" | "pro_key_invalid" | null
+    "pro_activating" | "pro_active" | "pro_pending" | "pro_unconfirmed" | "pro_key_invalid" | null
   >(null);
   const handled = useRef(false);
   const rechecked = useRef<string | null>(null);
@@ -48,11 +48,15 @@ export function ProSync({ lang }: { lang: Lang }) {
     const checkoutId = url.searchParams.get("checkout_id");
     const hash = new URLSearchParams(url.hash.slice(1));
     const key = hash.get("license");
-    if (!checkoutId && !key) return;
+    // The address alone proves nothing: Pro is only activated once Polar confirms the checkout.
+    const returned = url.searchParams.get("pro") === "success";
+    if (!checkoutId && !key && !returned) return;
     handled.current = true;
     url.searchParams.delete("checkout_id");
+    url.searchParams.delete("pro");
     if (key) url.hash = "";
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    if (!checkoutId && !key) return setStatus("pro_unconfirmed");
     setStatus("pro_activating");
 
     const activate = async () => {
@@ -69,12 +73,13 @@ export function ProSync({ lang }: { lang: Lang }) {
           setLicense({ key: result.key, checkedAt: Date.now() });
           return setStatus("pro_active");
         }
-        if (result.status === "invalid") return setStatus(null);
+        if (result.status === "invalid") return setStatus(returned ? "pro_unconfirmed" : null);
         await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
       }
       setStatus("pro_pending");
     };
-    void activate().catch(() => setStatus(key ? "pro_key_invalid" : "pro_pending"));
+    // An error also means payments are not set up on the server, so promise nothing.
+    void activate().catch(() => setStatus(key ? "pro_key_invalid" : "pro_unconfirmed"));
   }, [check, redeem]);
 
   useEffect(() => {

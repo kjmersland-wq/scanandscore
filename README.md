@@ -55,4 +55,7 @@ Set these on the server. Nothing is for sale and nothing is locked until the thr
 | `RESEND_REPLY_TO` | Optional: an inbox that is read |
 | `ALERT_EMAIL` | Optional: where to report a paid order that got no welcome mail |
 
-Webhook in Polar: `https://scanandscore.com/api/polar/webhook`, format Raw, event `order.paid`.
+The buy button opens the Polar checkout link in `src/lib/pricing.ts`. In Polar, the link's success
+address is `https://www.scanandscore.com/?pro=success&checkout_id={CHECKOUT_ID}`.
+
+Webhook in Polar (use `www`; the bare domain redirects and Polar does not follow): `https://www.scanandscore.com/api/polar/webhook`, format Raw, event `order.paid`.

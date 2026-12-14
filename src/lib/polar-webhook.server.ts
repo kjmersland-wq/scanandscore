@@ -98,7 +98,8 @@ export async function handlePolarWebhook(request: Request): Promise<Response> {
     const key = await findLicenseKey(config, order.customer_id);
     if (!key)
       throw new Error("fant ingen lisensnøkkel. Sjekk at produktet har License Keys-fordelen.");
-    const lang = order.metadata?.["lang"];
+    // Set by the checkout link (?reference_id=).
+    const lang = order.metadata?.["reference_id"];
     await sendMail(
       { to: email, ...proWelcomeEmail(isLang(lang) ? lang : "en", key) },
       `pro-welcome-${order.id}`,

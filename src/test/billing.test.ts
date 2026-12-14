@@ -5,7 +5,7 @@ import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LANGS } from "@/lib/i18n";
 import { handlePolarWebhook, verifyWebhook } from "@/lib/polar-webhook.server";
-import { createCheckout, polarConfig, redeem, validateKey } from "@/lib/polar.server";
+import { polarConfig, redeem, validateKey } from "@/lib/polar.server";
 import { proWelcomeEmail } from "@/lib/pro-email";
 import { useAllowedGoal, useHasPro } from "@/lib/pro";
 import { setLicense, setSalesFlag } from "@/lib/storage";
@@ -37,7 +37,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("Polar configuration and checkout", () => {
+describe("Polar configuration", () => {
   it("stays off until all three values are set", () => {
     expect(polarConfig({})).toBeNull();
     expect(polarConfig({ ...env, POLAR_PRODUCT_ID: " " })).toBeNull();
@@ -45,20 +45,6 @@ describe("Polar configuration and checkout", () => {
     expect(polarConfig({ ...env, POLAR_SERVER: "sandbox" })!.base).toBe(
       "https://sandbox-api.polar.sh",
     );
-  });
-
-  it("creates a checkout that returns to the same language edition", async () => {
-    const calls = fakeFetch({ "/v1/checkouts/": () => json({ url: "https://buy.example" }, 201) });
-    await expect(
-      createCheckout(config, { lang: "no", returnUrl: "https://scanandscore.com/no" }),
-    ).resolves.toBe("https://buy.example");
-    const body = JSON.parse(calls[0]!.init.body as string);
-    expect(body).toMatchObject({
-      products: ["prod"],
-      success_url: "https://scanandscore.com/no?checkout_id={CHECKOUT_ID}",
-      metadata: { lang: "no" },
-    });
-    expect(body.locale).toBeUndefined();
   });
 });
 
@@ -118,7 +104,7 @@ describe("Polar webhook", () => {
         product_id: "prod",
         customer_id: "cus",
         customer: { email: "kunde@example.com" },
-        metadata: { lang: "pl" },
+        metadata: { reference_id: "pl" },
         ...over,
       },
     });

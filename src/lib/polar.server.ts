@@ -1,9 +1,6 @@
 // Polar (merchant of record) over its REST API. Server only: the access token never leaves here.
-import type { Lang } from "./i18n";
 
 const API_VERSION = "2026-04";
-// Polar's checkout has no Norwegian; it then picks the language from the browser.
-const CHECKOUT_LOCALE: Partial<Record<Lang, string>> = { en: "en", de: "de", pl: "pl" };
 /** How long after checkout the return link may still fetch the key. The email covers later use. */
 const REDEEM_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -43,21 +40,6 @@ async function api<T>(config: PolarConfig, path: string, body?: unknown): Promis
   });
   if (!response.ok) throw new Error(`Polar responded ${response.status} for ${path.split("?")[0]}`);
   return (await response.json()) as T;
-}
-
-export async function createCheckout(
-  config: PolarConfig,
-  opts: { lang: Lang; returnUrl: string },
-): Promise<string> {
-  const locale = CHECKOUT_LOCALE[opts.lang];
-  const checkout = await api<{ url: string }>(config, "/v1/checkouts/", {
-    products: [config.productId],
-    success_url: `${opts.returnUrl}?checkout_id={CHECKOUT_ID}`,
-    return_url: opts.returnUrl,
-    metadata: { lang: opts.lang },
-    ...(locale ? { locale } : {}),
-  });
-  return checkout.url;
 }
 
 /** The customer's newest granted license key, or null while Polar is still creating it. */
