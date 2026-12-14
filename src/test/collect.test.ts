@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectEndpoint, scanReport } from "@/lib/collect";
+import { collectEndpoint, scanReport, sharesScans } from "@/lib/collect";
 import type { ScanResult } from "@/lib/scoring";
 
 describe("Shared scan database", () => {
@@ -24,5 +24,14 @@ describe("Shared scan database", () => {
       scannedAt: "2026-12-13T09:45:00.000Z",
       result,
     });
+  });
+});
+
+describe("sharesScans", () => {
+  it("is true when this app or the scoring API saves scans", () => {
+    expect(sharesScans("https://collect.example.com", undefined)).toBe(true);
+    expect(sharesScans(undefined, "https://api.example.com")).toBe(true);
+    expect(sharesScans(undefined, "  ")).toBe(false);
+    expect(sharesScans(undefined, undefined)).toBe(false);
   });
 });

@@ -15,10 +15,14 @@ export function collectEndpoint(collectUrl: string | undefined, apiUrl: string |
 const ENDPOINT = collectEndpoint(env["VITE_SCAN_COLLECT_URL"], env["VITE_SCAN_API_URL"]);
 
 /**
- * True when scans are sent to the owner's shared database. The scoring API in worker/ only
- * caches Open Food Facts data, so using it does not count.
+ * True when scans end up in the owner's shared database: sent from here, or saved by the
+ * scoring API in worker/ (which stores them when its DATABASE_URL is set, as in production).
  */
-export const SHARES_SCANS = !!ENDPOINT;
+export function sharesScans(collectUrl: string | undefined, apiUrl: string | undefined) {
+  return !!collectEndpoint(collectUrl, apiUrl) || !!apiUrl?.trim();
+}
+
+export const SHARES_SCANS = sharesScans(env["VITE_SCAN_COLLECT_URL"], env["VITE_SCAN_API_URL"]);
 
 /** What is shared: the product and its result. Nothing identifies the visitor or the device. */
 export function scanReport(result: ScanResult, scannedAt: string) {
