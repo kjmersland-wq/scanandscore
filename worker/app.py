@@ -90,8 +90,13 @@ async def app(scope, receive, send):
                 return
     if scope["type"] != "http":
         return
-    url = scope["path"] + "?" + scope.get("query_string", b"").decode("latin-1")
-    status, body, headers = await handle(scope["method"], url, store, fetch_raw)
+    if scope["path"] == "/" and scope["method"] in ("GET", "HEAD"):
+        # A health check for people opening the address; the API itself is /api/scan/{ean}.
+        status, headers = 200, {"Content-Type": "application/json; charset=utf-8"}
+        body = json.dumps({"message": "Worker is running", "api": "/api/scan/{ean}?lang=&goal="}).encode()
+    else:
+        url = scope["path"] + "?" + scope.get("query_string", b"").decode("latin-1")
+        status, body, headers = await handle(scope["method"], url, store, fetch_raw)
     await send(
         {
             "type": "http.response.start",

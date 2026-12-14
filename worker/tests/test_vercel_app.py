@@ -40,5 +40,11 @@ def test_keeps_within_the_budget(monkeypatch):
     assert call("/api/scan/5901234123457")[0] == 429
 
 
+def test_root_answers():
+    status, body = call("/")
+    assert status == 200
+    assert json.loads(body)["message"] == "Worker is running"
+
+
 def test_unknown_path():
-    assert call("/")[0] == 404
+    assert call("/nothing")[0] == 404
