@@ -1,12 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { canUnlockPro } from "./pro";
 
-// A valid bcrypt hash that matches nothing, so a wrong e-mail costs the same time as a wrong password.
-const DUMMY_HASH = "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.UQzXwE2k1m0b0kqM4oYQ1b1u6C6e";
+function sameText(a: string, b: string) {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1));
+  return diff === 0;
+}
 
-/** Family login for the Norwegian edition. Only Kjell and Erik can sign in; hashes live in env variables. */
+/** Family login for the Norwegian edition. Only Kjell and Erik can sign in; passwords live in env variables. */
 export const checkFamilyLogin = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
@@ -17,27 +19,31 @@ export const checkFamilyLogin = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(({ data }) => {
     if (data.lang !== "no" || !canUnlockPro(data.lang)) return { ok: false };
 
-    const family = [
+    const allowed = [
       {
         email: process.env["FAMILY_EMAIL_KJELL"] || "kjmersland@gmail.com",
-        hash: process.env["FAMILY_PASSWORD_HASH_KJELL"],
+        password: process.env["FAMILY_PASSWORD_KJELL"],
       },
       {
         email: process.env["FAMILY_EMAIL_ERIK"] || "erik_mersland@hotmail.com",
-        hash: process.env["FAMILY_PASSWORD_HASH_ERIK"],
+        password: process.env["FAMILY_PASSWORD_ERIK"],
       },
     ];
 
     const email = data.email.trim().toLowerCase();
-    const person = family.find((p) => p.email.trim().toLowerCase() === email);
-    const hash = person?.hash?.trim();
-    if (!person || !hash || data.password.length === 0) {
-      await bcrypt.compare(data.password, DUMMY_HASH).catch(() => false);
-      return { ok: false };
+    let ok = false;
+    for (const a of allowed) {
+      const expected = a.password?.trim();
+      if (
+        a.email.trim().toLowerCase() === email &&
+        expected &&
+        sameText(data.password.trim(), expected)
+      ) {
+        ok = true;
+      }
     }
-    const ok = await bcrypt.compare(data.password, hash).catch(() => false);
     return { ok };
   });
