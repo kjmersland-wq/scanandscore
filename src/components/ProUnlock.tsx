@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
-import { checkFamilyLogin } from "@/lib/family-auth.functions";
+import { checkFamilyLogin, sendFamilyPassword } from "@/lib/family-auth.functions";
 import { setProUnlocked, useProUnlocked } from "@/lib/storage";
 
 // The family login exists only in the Norwegian edition, so its texts are Norwegian only.
@@ -12,6 +12,10 @@ const TEXT = {
   submit: "Logg inn",
   done: "Pro er aktivt på denne enheten",
   wrong: "E-posten eller passordet stemte ikke. Prøv gjerne en gang til.",
+  forgot: "Glemt passord?",
+  forgotNeedEmail: "Skriv e-posten din over først.",
+  forgotSent: "Hvis e-posten er registrert, er passordet sendt dit nå.",
+  forgotFailed: "Fikk ikke sendt e-posten akkurat nå. Prøv igjen senere.",
 } as const;
 
 function useFamilyLogin() {
@@ -25,6 +29,13 @@ function useFamilyLogin() {
   });
 }
 
+function useForgotPassword() {
+  const send = useServerFn(sendFamilyPassword);
+  return useMutation({
+    mutationFn: (email: string) => send({ data: { email, lang: "no" } }),
+  });
+}
+
 /** Kept as an empty component for backwards compatibility; the old ?unlock= link no longer does anything. */
 export function ProUnlockFromUrl() {
   return null;
@@ -34,12 +45,19 @@ export function ProUnlockFromUrl() {
 export function ProUnlockBox() {
   const unlocked = useProUnlocked();
   const unlock = useFamilyLogin();
+  const forgot = useForgotPassword();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [needEmail, setNeedEmail] = useState(false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (email.trim() && password) unlock.mutate({ email, password });
+  };
+
+  const forgotSubmit = () => {
+    setNeedEmail(!email.trim());
+    if (email.trim()) forgot.mutate(email);
   };
 
   return (
@@ -87,6 +105,29 @@ export function ProUnlockBox() {
           {(unlock.isError || unlock.data?.ok === false) && (
             <p role="alert" className="mt-2 font-semibold text-destructive">
               {TEXT.wrong}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={forgotSubmit}
+            disabled={forgot.isPending}
+            className="mt-3 cursor-pointer rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+          >
+            {TEXT.forgot}
+          </button>
+          {needEmail && (
+            <p role="alert" className="mt-2 font-semibold text-destructive">
+              {TEXT.forgotNeedEmail}
+            </p>
+          )}
+          {forgot.isSuccess && (
+            <p role="status" className="mt-2 font-semibold text-foreground">
+              {forgot.data.ok ? TEXT.forgotSent : TEXT.forgotFailed}
+            </p>
+          )}
+          {forgot.isError && (
+            <p role="alert" className="mt-2 font-semibold text-destructive">
+              {TEXT.forgotFailed}
             </p>
           )}
         </form>
