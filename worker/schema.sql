@@ -40,3 +40,12 @@ CREATE TABLE IF NOT EXISTS contribution_rewards (
   expires_at TIMESTAMPTZ NOT NULL,
   PRIMARY KEY (device_id, tier)
 );
+
+-- Open Food Facts products we have looked up, shared by every instance and every visitor.
+-- Same shape as an Open Food Facts product (what extract_raw keeps). Refreshed after 30 days;
+-- an old row is still used when Open Food Facts is down or rate limiting us.
+CREATE TABLE IF NOT EXISTS off_products (
+  ean        TEXT PRIMARY KEY,
+  raw_data   JSONB NOT NULL,
+  fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

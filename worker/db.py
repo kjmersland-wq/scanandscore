@@ -218,3 +218,45 @@ async def get_image(ean: str):
     except Exception as error:  # noqa: BLE001
         print(f"reading a product image failed: {type(error).__name__}")
         return None
+
+
+def read_off_cache(ean: str):
+    """(raw product, age in seconds) or None."""
+    ensure_schema()
+    with connect() as connection:
+        row = connection.execute(
+            "SELECT raw_data, EXTRACT(EPOCH FROM now() - fetched_at) FROM off_products WHERE ean = %s",
+            (ean,),
+        ).fetchone()
+    return None if row is None else (row[0], float(row[1]))
+
+
+def write_off_cache(ean: str, raw: dict) -> None:
+    ensure_schema()
+    with connect() as connection:
+        connection.execute(
+            "INSERT INTO off_products (ean, raw_data) VALUES (%s, %s::jsonb) "
+            "ON CONFLICT (ean) DO UPDATE SET raw_data = EXCLUDED.raw_data, fetched_at = now()",
+            (ean, json.dumps(raw, ensure_ascii=False)),
+        )
+
+
+async def get_off_cache(ean: str):
+    """(raw product, age in seconds) from the shared cache, or None. Never raises."""
+    if not configured():
+        return None
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(read_off_cache, ean), SAVE_TIMEOUT)
+    except Exception as error:  # noqa: BLE001 - fall back to Open Food Facts
+        print(f"reading the shared cache failed: {type(error).__name__}")
+        return None
+
+
+async def put_off_cache(ean: str, raw: dict) -> None:
+    """Best effort: a failed write only means the next visitor asks Open Food Facts again."""
+    if not configured():
+        return
+    try:
+        await asyncio.wait_for(asyncio.to_thread(write_off_cache, ean, raw), SAVE_TIMEOUT)
+    except Exception as error:  # noqa: BLE001
+        print(f"writing the shared cache failed: {type(error).__name__}")

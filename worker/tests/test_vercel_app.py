@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import pytest
@@ -67,3 +68,38 @@ def test_unknown_path_and_preflight():
     assert client.get("/nothing").status_code == 404
     assert client.options("/api/scan/5901234123457").status_code == 204
     assert "POST" in client.options("/score").headers["access-control-allow-methods"]
+
+
+def test_open_food_facts_products_are_shared_through_the_database(monkeypatch):
+    shared, asked = {}, []
+
+    async def get(ean):
+        return (shared[ean], 10.0) if ean in shared else None
+
+    async def put(ean, raw):
+        shared[ean] = raw
+
+    def off(ean):
+        asked.append(ean)
+        return {"product_name": "Havregryn", "code": ean}
+
+    monkeypatch.setattr(vercel.db, "get_off_cache", get)
+    monkeypatch.setattr(vercel.db, "put_off_cache", put)
+    monkeypatch.setattr(vercel, "read_off", off)
+    first = asyncio.run(vercel.fetch_raw("7038010000119"))
+    second = asyncio.run(vercel.fetch_raw("7038010000119"))
+    assert first == second and asked == ["7038010000119"]
+
+
+def test_an_old_copy_is_used_when_open_food_facts_is_down(monkeypatch):
+    old = {"product_name": "Gammel", "code": "1"}
+
+    async def get(ean):
+        return old, vercel.CACHE_FRESH_SECONDS + 1
+
+    def down(ean):
+        raise vercel.UpstreamError("down")
+
+    monkeypatch.setattr(vercel.db, "get_off_cache", get)
+    monkeypatch.setattr(vercel, "read_off", down)
+    assert asyncio.run(vercel.fetch_raw("1")) == old

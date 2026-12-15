@@ -101,12 +101,28 @@ def read_off(ean):
         raise UpstreamError(str(error)) from error
 
 
+CACHE_FRESH_SECONDS = 30 * 24 * 3600
+
+
 async def fetch_raw(ean):
     # Products that visitors added come first: Open Food Facts does not have them.
     contributed = await db.get_product(ean)
     if contributed is not None:
         return contributed
-    return await asyncio.to_thread(read_off, ean)
+    # Then what an earlier visitor already fetched, shared through the database.
+    cached = await db.get_off_cache(ean)
+    if cached is not None and cached[1] < CACHE_FRESH_SECONDS:
+        return cached[0]
+    try:
+        raw = await asyncio.to_thread(read_off, ean)
+    except (RateLimited, UpstreamError):
+        # Open Food Facts is down or limiting us: an old copy beats an error.
+        if cached is not None:
+            return cached[0]
+        raise
+    if raw is not None:
+        await db.put_off_cache(ean, raw)
+    return raw
 
 
 app = FastAPI(title="Scan & Score scoring API", docs_url=None, redoc_url=None, openapi_url=None)
