@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { Lang } from "./i18n";
 import { reportScan } from "./collect";
+import { fetchContributedProduct } from "./contribute";
 import { fetchOffProduct } from "./off";
 import { scoreProduct, type Goal, type Product, type ScanResult } from "./scoring";
 import { cacheProduct, getCachedProduct } from "./storage";
@@ -11,6 +12,12 @@ const API_BASE = (import.meta.env["VITE_SCAN_API_URL"] as string | undefined)?.r
 
 async function loadProduct(ean: string): Promise<Product | null> {
   const cached = getCachedProduct(ean);
+  // Products that visitors added to our own database come first.
+  const contributed = await fetchContributedProduct(ean);
+  if (contributed) {
+    cacheProduct(contributed);
+    return contributed;
+  }
   try {
     const product = await fetchOffProduct(ean);
     if (product) cacheProduct(product);

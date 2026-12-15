@@ -21,6 +21,14 @@ const strings = (value: unknown) =>
 export function toProduct(ean: string, raw: Json): Product {
   const nutriments = (raw["nutriments"] ?? {}) as Json;
   const nova = num(raw["nova_group"]);
+  const flags = raw["x_contributed"];
+  const contributed =
+    typeof flags === "object" && flags !== null
+      ? {
+          verifiedFamily: (flags as Json)["verifiedFamily"] === true,
+          preliminary: (flags as Json)["preliminary"] !== false,
+        }
+      : null;
   const texts = new Set(
     ["ingredients_text", "ingredients_text_pl", "ingredients_text_nb", "ingredients_text_no", "ingredients_text_de", "ingredients_text_en"]
       .map((key) => str(raw[key]))
@@ -46,6 +54,7 @@ export function toProduct(ean: string, raw: Json): Product {
     additiveTags: strings(raw["additives_tags"]),
     ingredientsText: [...texts].join(" | "),
     ingredientsCount: num(raw["ingredients_n"]),
+    ...(contributed ? { contributed } : {}),
   };
 }
 

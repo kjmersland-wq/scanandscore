@@ -72,6 +72,14 @@ export function ProductPage() {
             {[product.brand, product.quantity].filter(Boolean).join(" · ")}
           </p>
           <p className="font-mono text-xs text-muted-foreground">{ean}</p>
+          {product.contributed && (
+            <p
+              data-testid="contributed-badge"
+              className="mt-1.5 inline-block rounded-sm border-2 border-rule px-2 py-0.5 font-mono text-xs font-semibold uppercase"
+            >
+              {t(lang, "contrib_badge")}
+            </p>
+          )}
         </div>
       </header>
 

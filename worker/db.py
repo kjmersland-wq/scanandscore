@@ -28,14 +28,24 @@ def connect():
     )
 
 
-def insert(body: bytes) -> None:
+def ensure_schema() -> None:
+    """Creates the tables once per instance, in a transaction of its own that is committed."""
     global _schema_ready
+    if _schema_ready:
+        return
+    # Comment lines are dropped first: they can contain semicolons.
+    lines = (l for l in SCHEMA.read_text(encoding="utf-8").splitlines() if not l.startswith("--"))
+    with connect() as connection:
+        for statement in "\n".join(lines).split(";"):
+            if statement.strip():
+                connection.execute(statement)
+    _schema_ready = True
+
+
+def insert(body: bytes) -> None:
     result = json.loads(body)
+    ensure_schema()
     with connect() as connection:  # commits on success, rolls back on error
-        if not _schema_ready:
-            for statement in SCHEMA.read_text(encoding="utf-8").split(";\n"):
-                if statement.strip():
-                    connection.execute(statement)
         connection.execute(
             "INSERT INTO scans (ean, score, goal, lang, raw_data) "
             "VALUES (%s, %s, %s, %s, %s::jsonb)",
@@ -47,7 +57,6 @@ def insert(body: bytes) -> None:
                 body.decode("utf-8"),
             ),
         )
-    _schema_ready = True
 
 
 def ping() -> None:
@@ -75,3 +84,81 @@ async def status() -> str:
         print(f"database check failed: {type(error).__name__}")
         return "unreachable"
     return "connected"
+
+
+def insert_product(
+    ean: str, lang: str, raw: dict, image: bytes | None, source: str, status: str, score: int
+) -> bool:
+    """True when the product was added, False when this barcode already has one (first one wins)."""
+    ensure_schema()
+    with connect() as connection:
+        cursor = connection.execute(
+            "INSERT INTO contributed_products (ean, lang, raw_data, image, source, status, score) "
+            "VALUES (%s, %s, %s::jsonb, %s, %s, %s, %s) ON CONFLICT (ean) DO NOTHING",
+            (ean, lang, json.dumps(raw, ensure_ascii=False), image, source, status, score),
+        )
+        return cursor.rowcount == 1
+
+
+def read_product(ean: str):
+    """(raw product, has_image, source, status) or None."""
+    ensure_schema()
+    with connect() as connection:
+        row = connection.execute(
+            "SELECT raw_data, image IS NOT NULL, source, status FROM contributed_products "
+            "WHERE ean = %s",
+            (ean,),
+        ).fetchone()
+    return None if row is None else (row[0], bool(row[1]), row[2], row[3])
+
+
+def read_image(ean: str):
+    ensure_schema()
+    with connect() as connection:
+        row = connection.execute(
+            "SELECT image FROM contributed_products WHERE ean = %s", (ean,)
+        ).fetchone()
+    return None if row is None or row[0] is None else bytes(row[0])
+
+
+async def add_product(
+    ean: str, lang: str, raw: dict, image: bytes | None, source: str, status: str, score: int
+) -> bool:
+    """Raises when the database fails: the caller must tell the visitor, unlike scan saving."""
+    return await asyncio.wait_for(
+        asyncio.to_thread(insert_product, ean, lang, raw, image, source, status, score), SAVE_TIMEOUT
+    )
+
+
+async def get_product(ean: str):
+    """The contributed raw product for this barcode, or None. Never raises."""
+    if not configured():
+        return None
+    try:
+        found = await asyncio.wait_for(asyncio.to_thread(read_product, ean), SAVE_TIMEOUT)
+    except Exception as error:  # noqa: BLE001 - fall back to Open Food Facts
+        print(f"reading a contributed product failed: {type(error).__name__}")
+        return None
+    if found is None:
+        return None
+    raw, has_image, source, status = found
+    raw = dict(raw)
+    # Read by to_product: the app shows a small "added by a user" badge for these.
+    raw["x_contributed"] = {
+        "verifiedFamily": source == "verified-family",
+        "preliminary": status == "preliminary",
+    }
+    if has_image:
+        origin = os.environ.get("API_PUBLIC_ORIGIN", "https://scanandscore-api.vercel.app").rstrip("/")
+        raw["image_front_small_url"] = f"{origin}/api/products/{ean}/image"
+    return raw
+
+
+async def get_image(ean: str):
+    if not configured():
+        return None
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(read_image, ean), SAVE_TIMEOUT)
+    except Exception as error:  # noqa: BLE001
+        print(f"reading a product image failed: {type(error).__name__}")
+        return None

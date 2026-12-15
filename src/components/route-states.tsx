@@ -1,5 +1,8 @@
 import { Link, useParams, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { ContributeProduct } from "@/components/ContributeProduct";
+import { CAN_CONTRIBUTE } from "@/lib/contribute";
+import { normalizeEan } from "@/lib/ean";
 import { t } from "@/lib/i18n";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { useLang } from "@/lib/use-lang";
@@ -35,6 +38,9 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
 export function ProductNotFound() {
   const lang = useLang();
   const params = useParams({ strict: false });
+  const ean = normalizeEan(params.ean ?? "");
+  // A valid barcode that nobody has added yet: let the visitor add it.
+  if (ean && CAN_CONTRIBUTE) return <ContributeProduct ean={ean} />;
   return (
     <div className="label-box p-6 text-center">
       <h1 className="label-title text-3xl">{t(lang, "nf_title")}</h1>

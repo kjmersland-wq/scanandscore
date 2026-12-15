@@ -81,6 +81,38 @@ Food Facts budget are per instance. The Cloudflare setup above is kept until the
 | `GET /api/scan/{ean}?lang=&goal=` | what the app calls |
 | `POST /score` | the same, with JSON `{"ean": "...", "lang": "no", "goal": "clean"}` |
 | `GET /health` | `database` is `connected`, `not_configured` or `unreachable` |
+| `POST /api/products` | a visitor adds a product that Open Food Facts does not have (below) |
+| `GET /api/products/{ean}` | such a product in Open Food Facts shape, or 404 (the app asks this before Open Food Facts) |
+| `GET /api/products/{ean}/image` | the front photo of such a product (JPEG) |
+
+### Products added by visitors
+
+When the app finds no product for a barcode it lets the visitor photograph the front and the
+ingredient list. The browser reads both photos with a vision model (`src/lib/contribute.functions.ts`,
+on Lovable's AI gateway with the project's `LOVABLE_API_KEY`; `PRODUCT_VISION_MODEL` overrides the
+model), the visitor corrects the text, and the app sends this JSON to `POST /api/products`
+(`Content-Type: text/plain`, so there is no CORS preflight):
+
+```json
+{"ean": "7038010000119", "lang": "no", "name": "…", "brand": "…", "ingredients": "…",
+ "nutrients": {"kcal": 410, "sugar": 3.2, "carbs": 62, "salt": 1.1, "satFat": 1.4, "fiber": 7, "protein": 9},
+ "image": "data:image/jpeg;base64,…"}
+```
+
+`contrib.py` checks everything (barcode check digit, lengths, number ranges, a real JPEG of at most
+300 kB). A barcode is only accepted when neither this database nor Open Food Facts has it, and the
+first submission wins. The product is stored in the table `contributed_products` in the shape of an
+Open Food Facts product, and `fetch_raw` in `app.py` reads it before Open Food Facts, so the next scan
+is scored like any other. The worker computes the score itself (goal `clean`, never taken from the
+browser) and stores it with `status` `preliminary` and `source` `user-contributed`, or
+`verified-family` when the body carries a valid `familyToken`: the family login in the app signs
+one with `FAMILY_TOKEN_SECRET`, and the worker checks it with the same secret (set it in both
+projects; without it nobody is verified). Scores are recomputed on every read, and `Product.contributed`
+tells the app to show the "added by a user" badge. Answers: 201 added (with `score`), 409 `already_exists`, 422 a reason such as
+`name_required`, 429 too many from one address (6 per ten minutes, counted in memory, never stored),
+503 no database or Open Food Facts cannot be checked. Set `API_PUBLIC_ORIGIN` if the API is not served
+from https://scanandscore-api.vercel.app: product images are linked from it. The Cloudflare Worker
+does not have these routes.
 
 ## Database
 

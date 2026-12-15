@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { signFamilyToken } from "./family-token.server";
 import { canUnlockPro } from "./pro";
 import { sendMail } from "./resend.server";
 
@@ -35,7 +36,7 @@ export const checkFamilyLogin = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(({ data }) => {
-    if (data.lang !== "no" || !canUnlockPro(data.lang)) return { ok: false };
+    if (data.lang !== "no" || !canUnlockPro(data.lang)) return { ok: false, token: null };
 
     const email = data.email.trim().toLowerCase();
     let ok = false;
@@ -48,7 +49,8 @@ export const checkFamilyLogin = createServerFn({ method: "POST" })
         ok = true;
       }
     }
-    return { ok };
+    // The token lets the product database mark contributions from this device as family-verified.
+    return { ok, token: ok ? signFamilyToken(email) : null };
   });
 
 const lastSent = new Map<string, number>();

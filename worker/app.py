@@ -25,9 +25,11 @@ from pydantic import BaseModel
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
+import contrib  # noqa: E402
 import db  # noqa: E402
-from off import extract_raw, product_url  # noqa: E402
-from service import RateLimited, UpstreamError, handle  # noqa: E402
+from off import extract_raw, product_url, to_product  # noqa: E402
+from scoring import score_product  # noqa: E402
+from service import RateLimited, UpstreamError, handle, load_raw  # noqa: E402
 
 DEFAULT_USER_AGENT = "ScanAndScore/1.0 (https://scanandscore.com)"
 TIMEOUT_SECONDS = 8
@@ -64,7 +66,21 @@ class MemoryStore:
             self.products.popitem(last=False)
 
 
-store = MemoryStore()
+class ContributedFirstStore(MemoryStore):
+    """A barcode remembered as unknown is looked up in our own database again before it is
+    trusted: another instance may have received the product since."""
+
+    async def get(self, ean):
+        cached = await super().get(ean)
+        if cached is not None and cached[0] is None:
+            found = await db.get_product(ean)
+            if found is not None:
+                await self.put(ean, found)
+                return found, 0.0
+        return cached
+
+
+store = ContributedFirstStore()
 
 
 def read_off(ean):
@@ -86,6 +102,10 @@ def read_off(ean):
 
 
 async def fetch_raw(ean):
+    # Products that visitors added come first: Open Food Facts does not have them.
+    contributed = await db.get_product(ean)
+    if contributed is not None:
+        return contributed
     return await asyncio.to_thread(read_off, ean)
 
 
@@ -136,6 +156,107 @@ async def score_preflight():
             "Access-Control-Allow-Methods": "POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type",
         },
+    )
+
+
+PRODUCT_HEADERS = {**CORS, "Cache-Control": "no-store"}
+SUBMIT_LIMIT = 6  # products per address per ten minutes; kept in memory only, never stored
+SUBMIT_WINDOW = 600
+submissions: dict = {}
+
+
+def too_many_submissions(request: Request) -> bool:
+    """Best effort per running instance. The address is only a dictionary key in memory."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    key = forwarded.split(",")[0].strip() or (request.client.host if request.client else "")
+    now = time.monotonic()
+    recent = [t for t in submissions.get(key, []) if t > now - SUBMIT_WINDOW]
+    if len(submissions) > 5000:
+        submissions.clear()
+    if len(recent) >= SUBMIT_LIMIT:
+        submissions[key] = recent
+        return True
+    submissions[key] = [*recent, now]
+    return False
+
+
+def product_error(status: int, message: str) -> JSONResponse:
+    return JSONResponse({"error": message}, status_code=status, headers=PRODUCT_HEADERS)
+
+
+@app.options("/api/products")
+async def products_preflight():
+    return Response(
+        status_code=204,
+        headers={
+            **CORS,
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+        },
+    )
+
+
+@app.post("/api/products")
+async def add_product(request: Request):
+    """A visitor adds a product that Open Food Facts does not have. No login; the first one wins."""
+    if not db.configured():
+        return product_error(503, "database_not_configured")
+    body = await request.body()
+    if len(body) > contrib.MAX_BODY_BYTES:
+        return product_error(413, "too_large")
+    try:
+        payload = json.loads(body)
+        ean, lang, raw, image = contrib.clean(payload)
+        family_token = payload.get("familyToken")
+    except (ValueError, RecursionError) as invalid:
+        # json.JSONDecodeError and contrib.Invalid are both ValueError.
+        reason = str(invalid) if isinstance(invalid, contrib.Invalid) else "body_invalid"
+        return product_error(422, reason)
+    if too_many_submissions(request):
+        return product_error(429, "rate_limited")
+    # Never shadow a product that already exists, here or in Open Food Facts.
+    try:
+        existing, _ = await load_raw(ean, store, fetch_raw)
+    except UpstreamError:
+        return product_error(503, "cannot_check_barcode")
+    if existing is not None:
+        return product_error(409, "already_exists")
+    source = "verified-family" if contrib.verify_family(family_token) else "user-contributed"
+    # The score is computed here, never taken from the browser.
+    score = score_product(to_product(ean, raw), "clean", lang)["score"]
+    try:
+        added = await db.add_product(ean, lang, raw, image, source, "preliminary", score)
+    except Exception as error:  # noqa: BLE001
+        print(f"saving a contributed product failed: {type(error).__name__}")
+        return product_error(503, "save_failed")
+    if not added:
+        return product_error(409, "already_exists")
+    await store.put(ean, await db.get_product(ean) or raw)
+    return JSONResponse(
+        {"ok": True, "ean": ean, "score": score, "source": source, "status": "preliminary"},
+        status_code=201,
+        headers=PRODUCT_HEADERS,
+    )
+
+
+@app.get("/api/products/{ean}")
+async def product_raw(ean: str):
+    """The product a visitor added, in Open Food Facts shape (the app reads it before Open Food Facts)."""
+    raw = await db.get_product(ean) if ean.isdigit() and len(ean) in (8, 13) else None
+    if raw is None:
+        return product_error(404, "not_found")
+    return JSONResponse(raw, headers={**CORS, "Cache-Control": "no-store"})
+
+
+@app.get("/api/products/{ean}/image")
+async def product_image(ean: str):
+    data = await db.get_image(ean) if ean.isdigit() and len(ean) in (8, 13) else None
+    if data is None:
+        return product_error(404, "not_found")
+    return Response(
+        content=data,
+        media_type="image/jpeg",
+        headers={**CORS, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"},
     )
 
 

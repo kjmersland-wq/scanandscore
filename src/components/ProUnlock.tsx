@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { checkFamilyLogin, sendFamilyPassword } from "@/lib/family-auth.functions";
-import { setProUnlocked, useProUnlocked } from "@/lib/storage";
+import { setFamilyToken, setProUnlocked, useProUnlocked } from "@/lib/storage";
 
 // The family login exists only in the Norwegian edition, so its texts are Norwegian only.
 const TEXT = {
@@ -24,7 +24,10 @@ function useFamilyLogin() {
     mutationFn: (input: { email: string; password: string }) =>
       check({ data: { ...input, lang: "no" } }),
     onSuccess: (result) => {
-      if (result.ok) setProUnlocked();
+      if (result.ok) {
+        setProUnlocked();
+        if (result.token) setFamilyToken(result.token);
+      }
     },
   });
 }
@@ -77,10 +80,14 @@ export function ProUnlockBox() {
           <input
             id="family-email"
             type="email"
+            inputMode="email"
             autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1.5 w-full min-w-0 rounded-md border-2 border-input bg-background px-3 py-2 text-foreground focus-visible:border-rule focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+            className="mt-1.5 w-full min-w-0 rounded-md border-2 border-input bg-background px-3 py-2 text-base text-foreground focus-visible:border-rule focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
           />
           <label htmlFor="family-password" className="mt-3 block font-semibold text-foreground">
             {TEXT.password}
@@ -92,7 +99,7 @@ export function ProUnlockBox() {
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="min-w-0 rounded-md border-2 border-input bg-background px-3 py-2 text-foreground focus-visible:border-rule focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+              className="min-w-0 rounded-md border-2 border-input bg-background px-3 py-2 text-base text-foreground focus-visible:border-rule focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
             />
             <button
               type="submit"
@@ -111,7 +118,7 @@ export function ProUnlockBox() {
             type="button"
             onClick={forgotSubmit}
             disabled={forgot.isPending}
-            className="mt-3 cursor-pointer rounded-sm underline underline-offset-2 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+            className="mt-1 cursor-pointer rounded-sm py-2 underline underline-offset-2 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
           >
             {TEXT.forgot}
           </button>

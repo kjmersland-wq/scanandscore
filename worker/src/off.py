@@ -43,10 +43,12 @@ def to_product(ean: str, raw: dict) -> dict:
     nova = to_number(raw.get("nova_group"))
     texts = dict.fromkeys(filter(None, (_str(raw.get(key)) for key in _TEXT_KEYS)))  # ordered set
 
+    flags = raw.get("x_contributed")
+
     def nutrient(key):
         return to_number(nutriments.get(key))
 
-    return {
+    product = {
         "ean": ean,
         "name": _str(raw.get("product_name")) or _str(raw.get("generic_name")) or ean,
         "brand": trim(_str(raw.get("brands")).split(",")[0]),
@@ -67,3 +69,9 @@ def to_product(ean: str, raw: dict) -> dict:
         "ingredientsText": " | ".join(texts),
         "ingredientsCount": to_number(raw.get("ingredients_n")),
     }
+    if isinstance(flags, dict):  # a product that a visitor added (see contrib.py)
+        product["contributed"] = {
+            "verifiedFamily": flags.get("verifiedFamily") is True,
+            "preliminary": flags.get("preliminary") is not False,
+        }
+    return product

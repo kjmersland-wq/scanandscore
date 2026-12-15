@@ -43,6 +43,8 @@ export interface Product {
   /** All known ingredient lists joined, any language. */
   ingredientsText: string;
   ingredientsCount: number | null;
+  /** Set only for products a visitor added: they are not from Open Food Facts. */
+  contributed?: { verifiedFamily: boolean; preliminary: boolean };
 }
 
 export interface Factor {

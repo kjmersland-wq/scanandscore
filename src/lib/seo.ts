@@ -1,10 +1,15 @@
 import { queryOptions } from "@tanstack/react-query";
-import { HTML_LANG, LANGS, type Lang } from "./i18n";
+import { HTML_LANG, LANGS, t, type Lang } from "./i18n";
 import { getRequestOrigin } from "./origin.functions";
 import { languagePath } from "./paths";
 
 /** Public address used in canonical, hreflang and share links, whatever host serves the page. */
 export const BRAND_ORIGIN = "https://scanandscore.com";
+
+/** Share image per language: 1200×630 (1.91:1) works for Facebook, LinkedIn, X, WhatsApp, Slack, iMessage and Telegram. */
+export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+const OG_LOCALE: Record<Lang, string> = { pl: "pl_PL", no: "nb_NO", de: "de_DE", en: "en_US" };
+export const ogImagePath = (lang: Lang) => `/og/og-${lang}.jpg`;
 
 export const originQueryOptions = queryOptions({
   queryKey: ["origin"],
@@ -22,19 +27,29 @@ export function localizedHead(opts: {
   origin: string | undefined;
   image?: string | null;
 }) {
-  const { lang, path, title, description, image } = opts;
+  const { lang, path, title, description } = opts;
   const origin = BRAND_ORIGIN;
+  // Pages without an image of their own (and products without a photo) share the branded card.
+  const image = opts.image ?? `${origin}${ogImagePath(lang)}`;
+  const branded = image === `${origin}${ogImagePath(lang)}`;
   const meta = [
     { title },
     { name: "description", content: description },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
-    { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
-    ...(image
+    { property: "og:site_name", content: "Scan & Score" },
+    { property: "og:locale", content: OG_LOCALE[lang] },
+    { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:image", content: image },
+    { name: "twitter:image", content: image },
+    ...(branded
       ? [
-          { property: "og:image", content: image },
-          { name: "twitter:image", content: image },
+          { property: "og:image:type", content: "image/jpeg" },
+          { property: "og:image:width", content: String(OG_IMAGE_SIZE.width) },
+          { property: "og:image:height", content: String(OG_IMAGE_SIZE.height) },
+          { property: "og:image:alt", content: t(lang, "og_alt") },
+          { name: "twitter:image:alt", content: t(lang, "og_alt") },
         ]
       : []),
   ];

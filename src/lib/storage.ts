@@ -116,6 +116,11 @@ const PRO_KEY = "pro_unlocked";
 export const useProUnlocked = () => useStored<boolean>(PRO_KEY, false) === true;
 export const setProUnlocked = () => write(PRO_KEY, true);
 
+// --- Proof of the family login on this device, sent along when adding a product (see family-token.server.ts) ---
+const FAMILY_TOKEN_KEY = "ps:family-token";
+export const getFamilyToken = () => read<string | null>(FAMILY_TOKEN_KEY, null);
+export const setFamilyToken = (token: string) => write(FAMILY_TOKEN_KEY, token);
+
 // --- Pro bought through Polar: the license key activated on this device ---
 export interface License {
   key: string;
