@@ -60,6 +60,11 @@ interface PaidOrder {
 
 const reply = (status: number) => new Response(null, { status });
 
+// Pro itself is switched on by the licence key (the buyer enters it on the site), so only
+// order.paid does work. Every other verified event, such as checkout.created or
+// benefit_grant.created, is acknowledged with 200: a non-2xx answer counts as a failed delivery
+// and makes Polar disable the endpoint.
+
 /** Any status from 500 up makes Polar deliver the event again. */
 export async function handlePolarWebhook(request: Request): Promise<Response> {
   const config = polarConfig();
@@ -83,7 +88,7 @@ export async function handlePolarWebhook(request: Request): Promise<Response> {
     order.product_id !== config.productId ||
     !["purchase", "subscription_create"].includes(order.billing_reason)
   ) {
-    return reply(202);
+    return reply(200);
   }
 
   try {
@@ -93,7 +98,7 @@ export async function handlePolarWebhook(request: Request): Promise<Response> {
         order.id,
         "kunden har ingen e-postadresse, så velkomstmailen ble ikke sendt.",
       );
-      return reply(202);
+      return reply(200);
     }
     const key = await findLicenseKey(config, order.customer_id);
     if (!key)
@@ -104,7 +109,7 @@ export async function handlePolarWebhook(request: Request): Promise<Response> {
       { to: email, ...proWelcomeEmail(isLang(lang) ? lang : "en", key) },
       `pro-welcome-${order.id}`,
     );
-    return reply(202);
+    return reply(200);
   } catch (error) {
     await alertOwner(order.id, error instanceof Error ? error.message : String(error));
     return reply(500);

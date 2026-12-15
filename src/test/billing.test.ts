@@ -113,6 +113,21 @@ describe("Polar webhook", () => {
       new Request("https://x/api/polar/webhook", { method: "POST", body, headers }),
     );
 
+  it.each(["checkout.created", "checkout.updated", "benefit_grant.created", "order.created"])(
+    "acknowledges %s with 200 without doing anything",
+    async (type) => {
+      const body = JSON.stringify({ type, data: { id: "x" } });
+      expect((await send(body)).status).toBe(200);
+    },
+  );
+
+  it("refuses a delivery with a wrong signature", async () => {
+    const body = order();
+    const forged = signed(body);
+    forged.set("webhook-signature", "v1,AAAA");
+    expect((await send(body, forged)).status).toBe(403);
+  });
+
   beforeEach(() => {
     for (const [name, value] of Object.entries({
       ...env,
@@ -156,7 +171,7 @@ describe("Polar webhook", () => {
 
   it("mails the key once per order, in the buyer's language", async () => {
     const calls = fakeFetch(happy);
-    expect((await send(order())).status).toBe(202);
+    expect((await send(order())).status).toBe(200);
     const mail = calls.find((c) => c.url.includes("resend"))!;
     expect((mail.init.headers as Record<string, string>)["Idempotency-Key"]).toBe(
       "pro-welcome-ord_1",
@@ -169,8 +184,8 @@ describe("Polar webhook", () => {
 
   it("ignores renewals and other products", async () => {
     const calls = fakeFetch(happy);
-    expect((await send(order({ billing_reason: "subscription_cycle" }))).status).toBe(202);
-    expect((await send(order({ product_id: "other" }))).status).toBe(202);
+    expect((await send(order({ billing_reason: "subscription_cycle" }))).status).toBe(200);
+    expect((await send(order({ product_id: "other" }))).status).toBe(200);
     expect(calls).toHaveLength(0);
   });
 
