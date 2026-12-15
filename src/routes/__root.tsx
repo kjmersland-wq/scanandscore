@@ -95,6 +95,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: t("en", "meta_description"),
       },
       { name: "theme-color", content: "#1d5a3c" },
+      { name: "application-name", content: "Scan & Score" },
+      { name: "apple-mobile-web-app-title", content: "Scan & Score" },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
       { property: "og:title", content: "Scan & Score" },
       {
         property: "og:description",

@@ -7,6 +7,7 @@ import { isLang, t } from "@/lib/i18n";
 import { scanQueryOptions } from "@/lib/scan";
 import { parseGoal } from "@/lib/scoring";
 import { localizedHead, originQueryOptions } from "@/lib/seo";
+import { breadcrumbs, productData } from "@/lib/structured-data";
 
 export const Route = createFileRoute("/$lang/product/$ean")({
   validateSearch: z.object({ goal: z.string().optional() }),
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/$lang/product/$ean")({
     ]);
     if (!scan) throw notFound();
     const { name, brand, image } = scan.product;
-    return { origin, name, brand, image, score: scan.score };
+    return { origin, ean, name, brand, image, score: scan.score };
   },
   head: ({ params, loaderData }) => {
     const lang = isLang(params.lang) ? params.lang : "en";
@@ -33,9 +34,13 @@ export const Route = createFileRoute("/$lang/product/$ean")({
       lang,
       path: `/product/${params.ean}`,
       title: `${product} – ${t(lang, "score")} ${loaderData.score}/100 | Scan & Score`,
-      description: `${product}: ${t(lang, "additives")}, ${t(lang, "purity")}, ${t(lang, "processing")}. ${t(lang, "preliminary")}`,
+      description: `${product}: ${loaderData.score}/100. ${t(lang, "seo_product_desc")}`,
       origin: loaderData.origin,
       image: loaderData.image,
+      jsonLd: [
+        productData(lang, loaderData),
+        breadcrumbs(lang, [{ name: product, path: `/product/${loaderData.ean}` }]),
+      ],
     });
   },
   component: ProductPage,

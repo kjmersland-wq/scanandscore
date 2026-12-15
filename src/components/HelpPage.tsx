@@ -3,6 +3,7 @@ import { PhotoGuideArt } from "@/components/PhotoGuideArt";
 import { t, type Lang, type TKey } from "@/lib/i18n";
 import { homeLink } from "@/lib/paths";
 import { PRO_PRICE } from "@/lib/pricing";
+import { FAQ_KEYS } from "@/lib/structured-data";
 import { useLang } from "@/lib/use-lang";
 
 const SCAN_STEPS: [TKey, TKey][] = [
@@ -100,6 +101,22 @@ export function HelpPage() {
           <Steps lang={lang} steps={PHOTO_STEPS} />
         </div>
         <p className="mt-5 border-t-2 border-rule pt-3 font-bold">{t(lang, "help_grow")}</p>
+      </section>
+
+      <section className="label-box p-5 sm:p-7" aria-labelledby="help-faq" data-testid="help-faq">
+        <h2 id="help-faq" className="label-title mb-4 text-2xl">
+          {t(lang, "faq_title")}
+        </h2>
+        <div className="space-y-4">
+          {FAQ_KEYS.map(([question, answer]) => (
+            <div key={question}>
+              <h3 className="font-bold leading-snug">{t(lang, question)}</h3>
+              <p className="mt-0.5 leading-snug text-muted-foreground">
+                {t(lang, answer, { price: PRO_PRICE[lang] })}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <Link

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LangRouteImport } from './routes/$lang'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LangIndexRouteImport } from './routes/$lang.index'
 import { Route as LangCompareRouteImport } from './routes/$lang.compare'
 import { Route as LangHelpRouteImport } from './routes/$lang.help'
@@ -38,6 +39,11 @@ const CompareRoute = CompareRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LangIndexRoute = LangIndexRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/$lang': typeof LangRouteWithChildren
   '/compare': typeof CompareRoute
   '/help': typeof HelpRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/compare': typeof LangCompareRoute
   '/$lang/help': typeof LangHelpRoute
   '/product/$ean': typeof ProductEanRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
   '/help': typeof HelpRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/compare': typeof LangCompareRoute
   '/$lang/help': typeof LangHelpRoute
   '/product/$ean': typeof ProductEanRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/$lang': typeof LangRouteWithChildren
   '/compare': typeof CompareRoute
   '/help': typeof HelpRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/compare': typeof LangCompareRoute
   '/$lang/help': typeof LangHelpRoute
   '/product/$ean': typeof ProductEanRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/$lang'
     | '/compare'
     | '/help'
+    | '/sitemap.xml'
     | '/$lang/compare'
     | '/$lang/help'
     | '/product/$ean'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/compare'
     | '/help'
+    | '/sitemap.xml'
     | '/$lang/compare'
     | '/$lang/help'
     | '/product/$ean'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/$lang'
     | '/compare'
     | '/help'
+    | '/sitemap.xml'
     | '/$lang/compare'
     | '/$lang/help'
     | '/product/$ean'
@@ -150,6 +162,7 @@ export interface RootRouteChildren {
   LangRoute: typeof LangRouteWithChildren
   CompareRoute: typeof CompareRoute
   HelpRoute: typeof HelpRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProductEanRoute: typeof ProductEanRoute
   ApiPolarWebhookRoute: typeof ApiPolarWebhookRoute
 }
@@ -182,6 +195,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$lang/': {
@@ -250,6 +270,7 @@ const rootRouteChildren: RootRouteChildren = {
   LangRoute: LangRouteWithChildren,
   CompareRoute: CompareRoute,
   HelpRoute: HelpRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProductEanRoute: ProductEanRoute,
   ApiPolarWebhookRoute: ApiPolarWebhookRoute,
 }

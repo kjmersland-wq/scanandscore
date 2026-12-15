@@ -4,12 +4,19 @@ import { getRequestOrigin } from "./origin.functions";
 import { languagePath } from "./paths";
 
 /** Public address used in canonical, hreflang and share links, whatever host serves the page. */
-export const BRAND_ORIGIN = "https://scanandscore.com";
+// The bare domain redirects to www, so www is the one address that canonical, hreflang and the sitemap may name.
+export const BRAND_ORIGIN = "https://www.scanandscore.com";
 
 /** Share image per language: 1200×630 (1.91:1) works for Facebook, LinkedIn, X, WhatsApp, Slack, iMessage and Telegram. */
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 const OG_LOCALE: Record<Lang, string> = { pl: "pl_PL", no: "nb_NO", de: "de_DE", en: "en_US" };
 export const ogImagePath = (lang: Lang) => `/og/og-${lang}.jpg`;
+
+/** JSON for a <script type="application/ld+json">: "<" is escaped so no product name can close the tag. */
+export const toScript = (data: Record<string, unknown>) => ({
+  type: "application/ld+json",
+  children: JSON.stringify(data).replace(/</g, "\\u003c"),
+});
 
 export const originQueryOptions = queryOptions({
   queryKey: ["origin"],
@@ -26,6 +33,8 @@ export function localizedHead(opts: {
   description: string;
   origin: string | undefined;
   image?: string | null;
+  /** schema.org data for this page, written as JSON-LD. */
+  jsonLd?: object[];
 }) {
   const { lang, path, title, description } = opts;
   const origin = BRAND_ORIGIN;
@@ -40,6 +49,11 @@ export function localizedHead(opts: {
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: "Scan & Score" },
     { property: "og:locale", content: OG_LOCALE[lang] },
+    ...LANGS.filter((l) => l !== lang).map((l) => ({
+      property: "og:locale:alternate",
+      content: OG_LOCALE[l],
+    })),
+    { property: "og:url", content: `${origin}${languagePath(lang, path)}` },
     { name: "twitter:card", content: "summary_large_image" },
     { property: "og:image", content: image },
     { name: "twitter:image", content: image },
@@ -60,5 +74,6 @@ export function localizedHead(opts: {
         { rel: "alternate", hrefLang: "x-default", href: `${origin}${languagePath("en", path)}` },
       ]
     : [];
-  return { meta, links };
+  const scripts = (opts.jsonLd ?? []).map((data) => toScript(data as Record<string, unknown>));
+  return { meta, links, scripts };
 }

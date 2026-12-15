@@ -164,7 +164,7 @@ describe("Polar webhook", () => {
     const body = JSON.parse(mail.init.body as string);
     expect(body.to).toBe("kunde@example.com");
     expect(body.subject).toBe("Witaj w Scan & Score Pro");
-    expect(body.text).toContain("https://scanandscore.com/pl#license=KEY-1234");
+    expect(body.text).toContain("https://www.scanandscore.com/pl#license=KEY-1234");
   });
 
   it("ignores renewals and other products", async () => {
