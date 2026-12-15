@@ -1,3 +1,4 @@
+import { ProBadge } from "@/components/ProBadge";
 import { Check, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
 import { checkFilters, FILTER_HIT_LABEL, FILTER_IDS, FILTER_LABEL } from "@/lib/filters";
 import { t, type Lang } from "@/lib/i18n";
@@ -12,6 +13,7 @@ export function FilterPicker({ lang }: { lang: Lang }) {
     <section data-testid="filters" aria-labelledby="filters-title" className="label-box p-5">
       <h2 id="filters-title" className="label-title text-2xl">
         {t(lang, "filters_title")}
+        <ProBadge lang={lang} />
       </h2>
       <p className="mt-1 text-muted-foreground">{t(lang, "filters_intro")}</p>
       <ul className="mt-4 flex flex-wrap gap-2">

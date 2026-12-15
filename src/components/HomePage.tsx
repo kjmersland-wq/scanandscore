@@ -166,6 +166,8 @@ export function Home() {
           {t(lang, "about_title")}
         </h2>
         <p className="leading-snug text-muted-foreground">{t(lang, "about_text")}</p>
+        <h2 className="label-title mb-2 mt-5 text-2xl">{t(lang, "how_title")}</h2>
+        <p className="leading-snug text-muted-foreground">{t(lang, "how_text")}</p>
       </section>
     </div>
   );

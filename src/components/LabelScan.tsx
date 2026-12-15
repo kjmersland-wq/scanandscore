@@ -1,3 +1,4 @@
+import { ProBadge } from "@/components/ProBadge";
 import { useServerFn } from "@tanstack/react-start";
 import { Camera } from "lucide-react";
 import { useRef, useState } from "react";
@@ -48,6 +49,7 @@ export function LabelScan({ lang, goal }: { lang: Lang; goal: Goal }) {
     <section data-testid="label-scan" aria-labelledby="label-title" className="label-box p-5">
       <h2 id="label-title" className="label-title text-2xl">
         {t(lang, "label_title")}
+        <ProBadge lang={lang} />
       </h2>
       <p className="mt-1 text-muted-foreground">{t(lang, "label_intro")}</p>
       <input

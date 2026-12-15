@@ -13,6 +13,10 @@ import { toggleShelf, useShelf } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const DEBOUNCE_MS = 350;
+const EXAMPLES = [
+  { ean: "3017620422003", label: "example_nutella" },
+  { ean: "5449000000996", label: "example_cola" },
+] as const;
 
 function useDebounced(value: string, delay: number) {
   const [debounced, setDebounced] = useState(value);
@@ -54,6 +58,19 @@ export function ProductSearch({ lang, goal }: { lang: Lang; goal: Goal }) {
         onChange={(event) => setText(event.target.value)}
         className="mt-1.5 w-full min-w-0 rounded-md border-2 border-input bg-background px-3 py-2.5 text-base placeholder:text-muted-foreground/60 focus-visible:border-rule focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
       />
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">{t(lang, "example_try")}</span>
+        {EXAMPLES.map(({ ean, label }) => (
+          <Link
+            key={ean}
+            {...productLink(lang, ean, goal)}
+            data-testid={`example-${ean}`}
+            className="rounded-md border-2 border-rule bg-card px-2.5 py-1 font-semibold transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {t(lang, label)}
+          </Link>
+        ))}
+      </p>
       {enabled && search.isFetching && (
         <p role="status" className="mt-2 text-sm text-muted-foreground">
           {t(lang, "search_loading")}
