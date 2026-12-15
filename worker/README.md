@@ -89,7 +89,7 @@ Food Facts budget are per instance. The Cloudflare setup above is kept until the
 
 When the app finds no product for a barcode it lets the visitor photograph the front and the
 ingredient list. The browser reads both photos with a vision model (`src/lib/contribute.functions.ts`,
-on Lovable's AI gateway with the project's `LOVABLE_API_KEY`; `PRODUCT_VISION_MODEL` overrides the
+on Vercel's AI Gateway with the project's `AI_GATEWAY_API_KEY`; `PRODUCT_VISION_MODEL` overrides the
 model), the visitor corrects the text, and the app sends this JSON to `POST /api/products`
 (`Content-Type: text/plain`, so there is no CORS preflight):
 

@@ -6,10 +6,10 @@ import { normalizeEan } from "./ean";
 import { LANGS } from "./i18n";
 import { scoreProduct } from "./scoring";
 
-// Model calls stay on Lovable's AI gateway, and the key never reaches the browser.
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+// Model calls go through Vercel's AI Gateway, and the key never reaches the browser.
+const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 // AI_GATEWAY_URL exists only so the flow can be tested against a local stand-in.
-const DEFAULT_MODEL = "google/gemini-3.7-flash";
+const DEFAULT_MODEL = "anthropic/claude-haiku-5.5";
 const TIMEOUT_MS = 45_000;
 // Anyone may contribute without logging in, so the AI call is limited per address (in memory only).
 const LIMIT = 10;
@@ -120,7 +120,7 @@ export const extractProductFromPhotos = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }): Promise<ExtractResult> => {
-    const apiKey = process.env["LOVABLE_API_KEY"]?.trim();
+    const apiKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
     if (!apiKey) return { ok: false, reason: "not_configured" };
 
     const forwarded = getRequest().headers.get("x-forwarded-for") ?? "";
@@ -131,7 +131,6 @@ export const extractProductFromPhotos = createServerFn({ method: "POST" })
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
-          "Lovable-API-Key": apiKey,
           "Content-Type": "application/json",
         },
         signal: AbortSignal.timeout(TIMEOUT_MS),

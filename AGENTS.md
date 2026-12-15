@@ -19,8 +19,8 @@ use the editor.
   Ask Lovable to change the schema.
 - **Generated files.** Do not edit a file whose header says it is automatically
   generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
+- **AI gateway.** Model calls go through Vercel's AI Gateway (`src/lib/contribute.functions.ts`); keep
+  `AI_GATEWAY_API_KEY` out of browser code.
 - **Connectors.** Lovable provides native connectors. `list_connectors` shows
   which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
   connector is enabled, calls go through the connector gateway and need
