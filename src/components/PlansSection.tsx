@@ -17,8 +17,8 @@ function Feature({ text }: { text: string }) {
   );
 }
 
-const FREE_FEATURES: TKey[] = ["plan_f_scan", "plan_f_score", "plan_f_additives"];
-const PRO_MORE: TKey[] = ["plan_p_filters", "plan_p_photo", "plan_p_history"];
+const FREE_FEATURES: TKey[] = ["plan_f_scan", "plan_f_score", "plan_f_additives", "plan_f_photo"];
+const PRO_MORE: TKey[] = ["plan_p_filters", "plan_p_history"];
 
 export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => void }) {
   const sales = useSalesEnabled();

@@ -99,7 +99,7 @@ export function Home() {
         <GoalPicker lang={lang} value={goal} onChange={setGoal} />
       </section>
 
-      {hasPro && <LabelScan lang={lang} goal={goal} />}
+      <LabelScan lang={lang} goal={goal} />
       {hasPro && <FilterPicker lang={lang} />}
 
       <section>
