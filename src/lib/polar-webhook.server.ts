@@ -1,3 +1,4 @@
+import { readEnv } from "./env.server";
 // Polar webhooks follow Standard Webhooks: HMAC-SHA256 over "id.timestamp.body".
 import { isLang } from "./i18n";
 import { findLicenseKey, polarConfig } from "./polar.server";
@@ -68,7 +69,7 @@ const reply = (status: number) => new Response(null, { status });
 /** Any status from 500 up makes Polar deliver the event again. */
 export async function handlePolarWebhook(request: Request): Promise<Response> {
   const config = polarConfig();
-  const secret = process.env["POLAR_WEBHOOK_SECRET"]?.trim();
+  const secret = readEnv("POLAR_WEBHOOK_SECRET");
   if (!config || !secret) return reply(503);
 
   const body = await request.text();

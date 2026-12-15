@@ -1,3 +1,4 @@
+import { readEnv } from "./env.server";
 // Outgoing email through Resend. Server only.
 export interface Mail {
   to: string;
@@ -8,8 +9,8 @@ export interface Mail {
 
 /** Throws when the mail is not accepted, so a webhook can ask to be retried. */
 export async function sendMail(mail: Mail, idempotencyKey: string) {
-  const apiKey = process.env["RESEND_API_KEY"]?.trim();
-  const from = process.env["RESEND_FROM"]?.trim();
+  const apiKey = readEnv("RESEND_API_KEY");
+  const from = readEnv("RESEND_FROM");
   if (!apiKey || !from) throw new Error("Resend is not configured");
   const replyTo = process.env["RESEND_REPLY_TO"]?.trim();
   const response = await fetch("https://api.resend.com/emails", {

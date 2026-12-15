@@ -1,3 +1,4 @@
+import { readEnv } from "./env.server";
 // Polar (merchant of record) over its REST API. Server only: the access token never leaves here.
 
 const API_VERSION = "2026-04";
@@ -15,9 +16,9 @@ export interface PolarConfig {
 export function polarConfig(
   env: Record<string, string | undefined> = process.env,
 ): PolarConfig | null {
-  const token = env["POLAR_ACCESS_TOKEN"]?.trim();
-  const organizationId = env["POLAR_ORGANIZATION_ID"]?.trim();
-  const productId = env["POLAR_PRODUCT_ID"]?.trim();
+  const token = readEnv("POLAR_ACCESS_TOKEN", env);
+  const organizationId = readEnv("POLAR_ORGANIZATION_ID", env);
+  const productId = readEnv("POLAR_PRODUCT_ID", env);
   if (!token || !organizationId || !productId) return null;
   const sandbox = env["POLAR_SERVER"]?.trim() === "sandbox";
   return {
