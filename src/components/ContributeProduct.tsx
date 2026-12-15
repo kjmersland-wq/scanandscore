@@ -3,8 +3,9 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Camera, Check, LoaderCircle } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { ProRewards } from "@/components/ProRewards";
 import { ScoreGauge } from "@/components/ScoreGauge";
-import { photoToJpeg, shrinkDataUrl, submitProduct } from "@/lib/contribute";
+import { photoToJpeg, rewardsQueryOptions, shrinkDataUrl, submitProduct } from "@/lib/contribute";
 import { extractProductFromPhotos } from "@/lib/contribute.functions";
 import { previewProduct, type NutrientKey } from "@/lib/contributed-product";
 import { GRADE_CHIP } from "@/lib/grade";
@@ -168,6 +169,7 @@ export function ContributeProduct({ ean }: { ean: string }) {
     });
     if (outcome === "added" || outcome === "exists") {
       setExists(outcome === "exists");
+      void queryClient.invalidateQueries({ queryKey: rewardsQueryOptions.queryKey });
       setStep("done");
     } else {
       setSendError(true);
@@ -211,6 +213,7 @@ export function ContributeProduct({ ean }: { ean: string }) {
           {t(lang, "contrib_code", { v: ean })}
         </p>
         <p className="mt-3 text-muted-foreground">{t(lang, "contrib_note")}</p>
+        <p className="mt-2 font-semibold">{t(lang, "reward_hint")}</p>
         <div className="mx-auto mt-6 grid max-w-sm gap-3">
           <button type="button" className={primaryButton} onClick={() => setStep("front")}>
             <Camera className="size-5" />
@@ -289,6 +292,9 @@ export function ContributeProduct({ ean }: { ean: string }) {
         <p className="mt-3 text-muted-foreground">
           {t(lang, exists ? "contrib_exists_text" : "contrib_done_text")}
         </p>
+        <div className="mx-auto max-w-sm">
+          <ProRewards lang={lang} compact />
+        </div>
         <div className="mx-auto mt-6 grid max-w-sm gap-3">
           <button
             type="button"

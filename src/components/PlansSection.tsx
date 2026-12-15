@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { LicenseForm } from "@/components/ProLicense";
-import { useSalesEnabled } from "@/lib/pro";
-import { useLicense } from "@/lib/storage";
+import { ProRewards, ProSourceLine } from "@/components/ProRewards";
+import { useProSource, useSalesEnabled } from "@/lib/pro";
 import { t, type Lang, type TKey } from "@/lib/i18n";
 import { PRO_PRICE, proCheckoutUrl } from "@/lib/pricing";
 
@@ -30,7 +30,9 @@ const PRO_SOON: TKey[] = ["plan_p_filters", "plan_p_photo", "plan_p_history"];
 export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => void }) {
   const soon = t(lang, "plan_soon");
   const sales = useSalesEnabled();
-  const licensed = useLicense() !== null;
+  const source = useProSource();
+  // A payment or the family login does not run out; free time from contributions does.
+  const settled = source === "paid" || source === "family";
 
   return (
     <section id="plans" aria-labelledby="plans-title" className="scroll-mt-4">
@@ -82,9 +84,12 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
               <Feature key={key} text={t(lang, key)} soon={soon} />
             ))}
           </ul>
-          {sales && licensed ? (
-            <p className="mt-5 text-center font-extrabold">{t(lang, "pro_active")}</p>
-          ) : (
+          {sales && source !== null && (
+            <div className="mt-5 text-center">
+              <ProSourceLine lang={lang} />
+            </div>
+          )}
+          {sales && settled ? null : (
             <a
               href={proCheckoutUrl(lang)}
               className={`${cta} block bg-primary text-center text-primary-foreground hover:bg-primary/90`}
@@ -92,7 +97,7 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
               {t(lang, "plan_cta_pro")}
             </a>
           )}
-          {sales && !licensed && (
+          {sales && !settled && (
             <>
               <p className="mt-2 text-sm text-muted-foreground">{t(lang, "pro_payment_note")}</p>
               <LicenseForm lang={lang} />
@@ -100,6 +105,7 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
           )}
         </article>
       </div>
+      <ProRewards lang={lang} />
     </section>
   );
 }

@@ -2,7 +2,7 @@ import type { NutrientKey } from "./contributed-product";
 import type { Lang } from "./i18n";
 import { toProduct } from "./off";
 import type { Product } from "./scoring";
-import { getFamilyToken } from "./storage";
+import { getDeviceId, getFamilyToken } from "./storage";
 
 // Contributions go to the shared product database behind VITE_SCAN_API_URL (worker/app.py).
 const API_BASE = (import.meta.env["VITE_SCAN_API_URL"] as string | undefined)
@@ -34,7 +34,7 @@ export async function submitProduct(product: ContributedProduct): Promise<Submit
       method: "POST",
       // text/plain keeps this a simple request, so no CORS preflight is needed.
       headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: JSON.stringify({ ...product, familyToken: getFamilyToken() }),
+      body: JSON.stringify({ ...product, familyToken: getFamilyToken(), deviceId: getDeviceId() }),
       credentials: "omit",
     });
     if (response.status === 201) return "added";
@@ -97,3 +97,79 @@ export async function shrinkDataUrl(
   const blob = await (await fetch(dataUrl)).blob();
   return photoToJpeg(new File([blob], "photo.jpg", { type: blob.type }), maxSide, quality);
 }
+
+// --- Pro for contributions (worker/app.py: /api/rewards) ---
+
+export interface RewardTier {
+  /** Products this reward needs. */
+  need: number;
+  days: number;
+  claimed: boolean;
+  reached: boolean;
+}
+
+export interface Rewards {
+  count: number;
+  tiers: RewardTier[];
+  /** When the free Pro time ends, in milliseconds, or null when none was claimed. */
+  proUntil: number | null;
+}
+
+function parseRewards(value: unknown): Rewards | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { count, tiers, proUntil } = value as Record<string, unknown>;
+  if (typeof count !== "number" || !Array.isArray(tiers)) return null;
+  const parsed: RewardTier[] = [];
+  for (const tier of tiers) {
+    const { need, days, claimed, reached } = (tier ?? {}) as Record<string, unknown>;
+    if (typeof need !== "number" || typeof days !== "number") return null;
+    parsed.push({ need, days, claimed: claimed === true, reached: reached === true });
+  }
+  return { count, tiers: parsed, proUntil: typeof proUntil === "number" ? proUntil : null };
+}
+
+/** What this device has earned, or null when the API cannot be reached. Never throws. */
+export async function fetchRewards(): Promise<Rewards | null> {
+  if (!API_BASE) return null;
+  try {
+    const response = await fetch(`${API_BASE}/api/rewards/${getDeviceId()}`, {
+      credentials: "omit",
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok ? parseRewards(await response.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Claims the free Pro time of a tier. The API checks the count itself. Null when it could not be done. */
+export async function claimReward(need: number): Promise<Rewards | null> {
+  if (!API_BASE) return null;
+  try {
+    const response = await fetch(`${API_BASE}/api/rewards`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ deviceId: getDeviceId(), tier: need }),
+      credentials: "omit",
+      signal: AbortSignal.timeout(8000),
+    });
+    return response.ok ? parseRewards(await response.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The next tier this device has not reached yet, or null when all are reached. */
+export const nextTier = (rewards: Rewards): RewardTier | null =>
+  rewards.tiers.find((tier) => !tier.reached) ?? null;
+
+/** The highest tier that is reached and not yet claimed, or null. */
+export const claimableTier = (rewards: Rewards): RewardTier | null =>
+  [...rewards.tiers].reverse().find((tier) => tier.reached && !tier.claimed) ?? null;
+
+export const rewardsQueryOptions = {
+  queryKey: ["rewards"],
+  queryFn: () => fetchRewards(),
+  staleTime: 30_000,
+  retry: false,
+};

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getBillingStatus } from "./billing.functions";
 import { FREE_GOAL, type Goal } from "./scoring";
-import { useLicense, useProUnlocked, useSalesFlag } from "./storage";
+import { proSource, type ProSource } from "./pro-source";
+import { useContribProUntil, useLicense, useProUnlocked, useSalesFlag } from "./storage";
 
 /** The code unlock exists only in the Norwegian edition. */
 export const canUnlockPro = (lang: string) => lang === "no";
@@ -24,11 +25,22 @@ export function useSalesEnabled(): boolean {
   return useQuery(billingQueryOptions).data?.enabled ?? remembered;
 }
 
-export function useHasPro() {
-  const unlocked = useProUnlocked();
+/**
+ * Where this device's Pro comes from: a payment, the family login or free time earned by adding
+ * products. They never conflict: any one of them is enough, and a payment is never shortened by
+ * the others. Null without Pro.
+ */
+export function useProSource(): ProSource | null {
+  const family = useProUnlocked();
   const licensed = useLicense() !== null;
+  const contribUntil = useContribProUntil();
+  return proSource({ licensed, family, contribUntil, now: Date.now() });
+}
+
+export function useHasPro() {
+  const source = useProSource();
   const sales = useSalesEnabled();
-  return hasProAccess(unlocked || licensed, !sales);
+  return hasProAccess(source !== null, !sales);
 }
 
 /** The goal that actually applies: the Pro goals fall back to the free one without Pro. */

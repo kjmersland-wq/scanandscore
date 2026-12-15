@@ -131,6 +131,24 @@ const LICENSE_KEY = "ps:license";
 export const useLicense = () => useStored<License | null>(LICENSE_KEY, null);
 export const setLicense = (license: License | null) => write(LICENSE_KEY, license);
 
+// --- Pro earned by adding products: when the free Pro time ends (milliseconds), as the API confirmed ---
+const CONTRIB_PRO_KEY = "ps:pro-contrib";
+export const useContribProUntil = (): number => useStored<number>(CONTRIB_PRO_KEY, 0);
+export const setContribProUntil = (until: number) => write(CONTRIB_PRO_KEY, until);
+
+// --- A random id for this browser, so the API can count the products it added. Nothing else about the visitor. ---
+const DEVICE_KEY = "ps:device-id";
+export function getDeviceId(): string {
+  const existing = read<string | null>(DEVICE_KEY, null);
+  if (existing) return existing;
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : Array.from({ length: 4 }, () => Math.random().toString(16).slice(2, 10)).join("-");
+  write(DEVICE_KEY, id);
+  return id;
+}
+
 // --- Whether Pro was for sale when last asked ---
 const SALES_KEY = "ps:sales";
 export const useSalesFlag = () => useStored<boolean>(SALES_KEY, false) === true;

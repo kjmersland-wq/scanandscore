@@ -73,6 +73,12 @@ export function HelpPage() {
               {t(lang, "help_pro_pro_d")}
             </dd>
           </div>
+          <div>
+            <dt className="font-bold">{t(lang, "help_rewards_title")}</dt>
+            <dd className="mt-0.5 leading-snug text-muted-foreground">
+              {t(lang, "help_rewards_d")}
+            </dd>
+          </div>
         </dl>
       </section>
 

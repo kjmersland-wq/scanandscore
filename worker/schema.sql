@@ -27,3 +27,16 @@ CREATE TABLE IF NOT EXISTS contributed_products (
   score      INTEGER,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- "Pro for contributions": which device added a product (a random id the browser makes; no account,
+-- nothing else about the visitor), and the free Pro time a device has claimed for it.
+-- tier is the number of products the reward needs (5, 15 or 50); each tier is claimed once per device.
+ALTER TABLE contributed_products ADD COLUMN IF NOT EXISTS device_id TEXT;
+CREATE INDEX IF NOT EXISTS contributed_products_device ON contributed_products (device_id);
+CREATE TABLE IF NOT EXISTS contribution_rewards (
+  device_id  TEXT NOT NULL,
+  tier       INTEGER NOT NULL,
+  claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  PRIMARY KEY (device_id, tier)
+);

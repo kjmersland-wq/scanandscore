@@ -87,15 +87,22 @@ async def status() -> str:
 
 
 def insert_product(
-    ean: str, lang: str, raw: dict, image: bytes | None, source: str, status: str, score: int
+    ean: str,
+    lang: str,
+    raw: dict,
+    image: bytes | None,
+    source: str,
+    status: str,
+    score: int,
+    device_id: str | None = None,
 ) -> bool:
     """True when the product was added, False when this barcode already has one (first one wins)."""
     ensure_schema()
     with connect() as connection:
         cursor = connection.execute(
-            "INSERT INTO contributed_products (ean, lang, raw_data, image, source, status, score) "
-            "VALUES (%s, %s, %s::jsonb, %s, %s, %s, %s) ON CONFLICT (ean) DO NOTHING",
-            (ean, lang, json.dumps(raw, ensure_ascii=False), image, source, status, score),
+            "INSERT INTO contributed_products (ean, lang, raw_data, image, source, status, score, device_id) "
+            "VALUES (%s, %s, %s::jsonb, %s, %s, %s, %s, %s) ON CONFLICT (ean) DO NOTHING",
+            (ean, lang, json.dumps(raw, ensure_ascii=False), image, source, status, score, device_id),
         )
         return cursor.rowcount == 1
 
@@ -122,11 +129,60 @@ def read_image(ean: str):
 
 
 async def add_product(
-    ean: str, lang: str, raw: dict, image: bytes | None, source: str, status: str, score: int
+    ean: str,
+    lang: str,
+    raw: dict,
+    image: bytes | None,
+    source: str,
+    status: str,
+    score: int,
+    device_id: str | None = None,
 ) -> bool:
     """Raises when the database fails: the caller must tell the visitor, unlike scan saving."""
     return await asyncio.wait_for(
-        asyncio.to_thread(insert_product, ean, lang, raw, image, source, status, score), SAVE_TIMEOUT
+        asyncio.to_thread(insert_product, ean, lang, raw, image, source, status, score, device_id),
+        SAVE_TIMEOUT,
+    )
+
+
+def read_rewards(device_id: str):
+    """(products this device added, {tier: expires_at}) for a device."""
+    ensure_schema()
+    with connect() as connection:
+        count = connection.execute(
+            "SELECT count(*) FROM contributed_products WHERE device_id = %s", (device_id,)
+        ).fetchone()[0]
+        rows = connection.execute(
+            "SELECT tier, expires_at FROM contribution_rewards WHERE device_id = %s", (device_id,)
+        ).fetchall()
+    return int(count), {int(tier): expires for tier, expires in rows}
+
+
+def insert_reward(device_id: str, tier: int, days: int) -> bool:
+    """Claims a tier. The new Pro time starts when the device's current free Pro ends (or now), so
+    rewards add up. True when claimed, False when this device already claimed the tier."""
+    ensure_schema()
+    with connect() as connection:
+        start = connection.execute(
+            "SELECT GREATEST(now(), COALESCE(MAX(expires_at), now())) FROM contribution_rewards "
+            "WHERE device_id = %s",
+            (device_id,),
+        ).fetchone()[0]
+        cursor = connection.execute(
+            "INSERT INTO contribution_rewards (device_id, tier, expires_at) "
+            "VALUES (%s, %s, %s + make_interval(days => %s)) ON CONFLICT DO NOTHING",
+            (device_id, tier, start, days),
+        )
+        return cursor.rowcount == 1
+
+
+async def get_rewards(device_id: str):
+    return await asyncio.wait_for(asyncio.to_thread(read_rewards, device_id), SAVE_TIMEOUT)
+
+
+async def claim_reward(device_id: str, tier: int, days: int) -> bool:
+    return await asyncio.wait_for(
+        asyncio.to_thread(insert_reward, device_id, tier, days), SAVE_TIMEOUT
     )
 
 

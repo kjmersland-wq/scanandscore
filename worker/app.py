@@ -208,6 +208,7 @@ async def add_product(request: Request):
         payload = json.loads(body)
         ean, lang, raw, image = contrib.clean(payload)
         family_token = payload.get("familyToken")
+        device_id = contrib.clean_device_id(payload.get("deviceId"))
     except (ValueError, RecursionError) as invalid:
         # json.JSONDecodeError and contrib.Invalid are both ValueError.
         reason = str(invalid) if isinstance(invalid, contrib.Invalid) else "body_invalid"
@@ -225,7 +226,7 @@ async def add_product(request: Request):
     # The score is computed here, never taken from the browser.
     score = score_product(to_product(ean, raw), "clean", lang)["score"]
     try:
-        added = await db.add_product(ean, lang, raw, image, source, "preliminary", score)
+        added = await db.add_product(ean, lang, raw, image, source, "preliminary", score, device_id)
     except Exception as error:  # noqa: BLE001
         print(f"saving a contributed product failed: {type(error).__name__}")
         return product_error(503, "save_failed")
@@ -237,6 +238,72 @@ async def add_product(request: Request):
         status_code=201,
         headers=PRODUCT_HEADERS,
     )
+
+
+def rewards_state(count: int, claimed: dict) -> dict:
+    """What a device has earned. proUntil is when its free Pro ends (milliseconds), or null."""
+    until = max(claimed.values(), default=None)
+    return {
+        "count": count,
+        "tiers": [
+            {"need": need, "days": days, "claimed": need in claimed, "reached": count >= need}
+            for need, days in contrib.REWARD_TIERS
+        ],
+        "proUntil": None if until is None else int(until.timestamp() * 1000),
+    }
+
+
+@app.options("/api/rewards")
+async def rewards_preflight():
+    return Response(
+        status_code=204,
+        headers={**CORS, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type"},
+    )
+
+
+@app.get("/api/rewards/{device_id}")
+async def rewards(device_id: str):
+    """How many products this device added and which free Pro time it has earned."""
+    if contrib.clean_device_id(device_id) is None:
+        return product_error(422, "device_invalid")
+    if not db.configured():
+        return product_error(503, "database_not_configured")
+    try:
+        count, claimed = await db.get_rewards(device_id)
+    except Exception as error:  # noqa: BLE001
+        print(f"reading rewards failed: {type(error).__name__}")
+        return product_error(503, "read_failed")
+    return JSONResponse(rewards_state(count, claimed), headers=PRODUCT_HEADERS)
+
+
+@app.post("/api/rewards")
+async def claim_rewards(request: Request):
+    """Claims the free Pro time for a tier the device has reached. Safe to repeat: a tier is paid once."""
+    if not db.configured():
+        return product_error(503, "database_not_configured")
+    body = await request.body()
+    try:
+        payload = json.loads(body) if len(body) < 2000 else None
+    except (ValueError, RecursionError):
+        payload = None
+    if not isinstance(payload, dict):
+        return product_error(422, "body_invalid")
+    device_id = contrib.clean_device_id(payload.get("deviceId"))
+    tier = payload.get("tier")
+    days = contrib.reward_days(tier) if isinstance(tier, int) and not isinstance(tier, bool) else None
+    if device_id is None or days is None:
+        return product_error(422, "claim_invalid")
+    try:
+        count, claimed = await db.get_rewards(device_id)
+        if count < tier:
+            return product_error(403, "not_reached")
+        if tier not in claimed:
+            await db.claim_reward(device_id, tier, days)
+            count, claimed = await db.get_rewards(device_id)
+    except Exception as error:  # noqa: BLE001
+        print(f"claiming a reward failed: {type(error).__name__}")
+        return product_error(503, "claim_failed")
+    return JSONResponse(rewards_state(count, claimed), headers=PRODUCT_HEADERS)
 
 
 @app.get("/api/products/{ean}")

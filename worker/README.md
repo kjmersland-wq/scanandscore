@@ -119,3 +119,12 @@ does not have these routes.
 Set `DATABASE_URL` (Neon Postgres, connected through Vercel Storage) to store every successful
 scoring in the table `scans` (`schema.sql`, created on first use). Only the `ScanResult` is
 stored, nothing about the caller. A missing or broken database never fails a scan.
+
+## Pro for contributions
+
+A browser makes a random device id (`ps:device-id`) and sends it with each product it adds. Nothing else
+identifies the visitor. `GET /api/rewards/{deviceId}` returns the count, the tiers and when the free Pro ends.
+`POST /api/rewards` (`{deviceId, tier}`, text/plain) claims a tier the device has reached: 5 products = 30 days,
+15 = 90 days, 50 = 365 days. Each tier is paid once per device and the days add up. The browser keeps the
+confirmed end date in `ps:pro-contrib`, and `useHasPro()` treats it like a Polar license or the family login.
+There is no manual review yet: a product counts when it is saved (valid, and not already known).

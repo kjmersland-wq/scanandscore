@@ -108,6 +108,21 @@ def decode_image(data_url):
     return data
 
 
+# Free Pro time for products a device has added: (products needed, days of Pro).
+REWARD_TIERS = ((5, 30), (15, 90), (50, 365))
+_DEVICE_ID = re.compile(r"^[A-Za-z0-9-]{16,64}$")
+
+
+def clean_device_id(value):
+    """The browser's random device id, or None when missing or malformed."""
+    return value if isinstance(value, str) and _DEVICE_ID.match(value) else None
+
+
+def reward_days(tier):
+    """Days of Pro for a tier (the number of products it needs), or None when there is no such tier."""
+    return next((days for need, days in REWARD_TIERS if need == tier), None)
+
+
 def clean(payload):
     """Returns (ean, lang, raw product, image bytes or None) or raises Invalid."""
     if not isinstance(payload, dict):
