@@ -1,5 +1,5 @@
 import { Check, ShieldAlert, ShieldCheck, TriangleAlert } from "lucide-react";
-import { checkFilters, FILTER_IDS, FILTER_LABEL } from "@/lib/filters";
+import { checkFilters, FILTER_HIT_LABEL, FILTER_IDS, FILTER_LABEL } from "@/lib/filters";
 import { t, type Lang } from "@/lib/i18n";
 import type { Product } from "@/lib/scoring";
 import { toggleFilter, useFilters } from "@/lib/storage";
@@ -45,25 +45,33 @@ export function FilterPicker({ lang }: { lang: Lang }) {
 export function FilterResult({ lang, product }: { lang: Lang; product: Product }) {
   const active = useFilters();
   if (active.length === 0) return null;
-  const { checked, hits } = checkFilters(product, active);
-  const list = hits.map((id) => t(lang, FILTER_LABEL[id])).join(", ");
+  const { checked, hits, unchecked } = checkFilters(product, active);
+  const list = hits.map((id) => t(lang, FILTER_HIT_LABEL[id])).join(", ");
   const [Icon, text, tone] = !checked
     ? [TriangleAlert, t(lang, "filters_unknown"), "bg-card"]
     : hits.length > 0
       ? [ShieldAlert, t(lang, "filters_hit", { list }), "bg-destructive/10 text-destructive"]
       : [ShieldCheck, t(lang, "filters_clear"), "bg-card"];
+  const skipped = unchecked.map((id) => t(lang, FILTER_LABEL[id])).join(", ");
   return (
-    <p
-      data-testid="filter-result"
-      data-hits={hits.join(",")}
-      role={hits.length > 0 ? "alert" : "status"}
-      className={cn(
-        "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-md border-2 border-rule p-3 font-semibold",
-        tone,
+    <div data-testid="filter-result-box" className="space-y-1.5">
+      <p
+        data-testid="filter-result"
+        data-hits={hits.join(",")}
+        role={hits.length > 0 ? "alert" : "status"}
+        className={cn(
+          "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-md border-2 border-rule p-3 font-semibold",
+          tone,
+        )}
+      >
+        <Icon className="mt-0.5 size-5" aria-hidden="true" />
+        <span className="min-w-0">{text}</span>
+      </p>
+      {checked && unchecked.length > 0 && (
+        <p data-testid="filter-unchecked" className="text-sm text-muted-foreground">
+          {t(lang, "filters_partial", { list: skipped })}
+        </p>
       )}
-    >
-      <Icon className="mt-0.5 size-5" aria-hidden="true" />
-      <span className="min-w-0">{text}</span>
-    </p>
+    </div>
   );
 }

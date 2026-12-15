@@ -6,7 +6,7 @@ FIELDS = ",".join((
     "code", "product_name", "generic_name", "brands", "quantity", "nova_group", "additives_tags",
     "categories_tags", "ingredients_n", "image_front_small_url", "image_front_url", "nutriments",
     "ingredients_text", "ingredients_text_pl", "ingredients_text_nb", "ingredients_text_no",
-    "ingredients_text_de", "ingredients_text_en",
+    "ingredients_text_de", "ingredients_text_en", "ingredients_analysis_tags",
 ))
 _TEXT_KEYS = (
     "ingredients_text", "ingredients_text_pl", "ingredients_text_nb",
@@ -68,6 +68,7 @@ def to_product(ean: str, raw: dict) -> dict:
         "additiveTags": _strings(raw.get("additives_tags")),
         "ingredientsText": " | ".join(texts),
         "ingredientsCount": to_number(raw.get("ingredients_n")),
+        "analysisTags": _strings(raw.get("ingredients_analysis_tags")),
     }
     if isinstance(flags, dict):  # a product that a visitor added (see contrib.py)
         product["contributed"] = {

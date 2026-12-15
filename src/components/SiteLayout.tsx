@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { InstallHint } from "@/components/InstallHint";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { ShareRow } from "@/components/ShareRow";
@@ -69,6 +70,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           {t(lang, "footer_owner")}
         </p>
       </footer>
+      <InstallHint lang={lang} />
     </div>
   );
 }

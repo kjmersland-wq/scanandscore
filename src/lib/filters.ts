@@ -19,6 +19,10 @@ export const FILTER_IDS = [
   "mustard",
   "palm",
   "sweeteners",
+  "seedoils",
+  "ultra",
+  "vegan",
+  "vegetarian",
 ] as const;
 export type FilterId = (typeof FILTER_IDS)[number];
 
@@ -44,7 +48,13 @@ const PLANT = [
 const whole = (words: string) => String.raw`${start}(?:${words})(?!\p{L})`;
 const prefix = (words: string) => String.raw`${start}(?:${words})`;
 
-const PATTERNS: Record<FilterId, string> = {
+/** Filters worked out from other data than the ingredient text. */
+const SPECIAL = ["ultra", "vegan", "vegetarian"] as const;
+type SpecialId = (typeof SPECIAL)[number];
+type TextId = Exclude<FilterId, SpecialId>;
+const isSpecial = (id: FilterId): id is SpecialId => (SPECIAL as readonly string[]).includes(id);
+
+const PATTERNS: Record<TextId, string> = {
   gluten: [
     prefix(
       "wheat|bygg|barley|jęczmie|havre|oats?|hafer|owies|spelt|orkisz|dinkel|semolina|kamut|durum|seitan|słód|malz|malt(?!odextrin|itol)",
@@ -81,6 +91,9 @@ const PATTERNS: Record<FilterId, string> = {
   celery: prefix("selleri|celery|seler|sellerie"),
   mustard: prefix("sennep|mustard|musztard|senf"),
   palm: prefix("palm(?!it)"),
+  seedoils: anywhere(
+    "rapeseed oil|canola oil|sunflower oil|soybean oil|soya oil|corn oil|rapsolje|solsikkeolje|soyaolje|sojaolje|maisolje|olej rzepakowy|olej słonecznikowy|olej sojowy|olej kukurydziany|rapsöl|sonnenblumenöl|sojaöl|maisöl|maiskeimöl",
+  ),
   sweeteners: [
     prefix(
       "aspartam|sukralos|sucralos|acesulfam|stevi|sakkarin|saccharin|cyklamat|cyclamat|søtstoff|sweetener|słodzik|süßstoff|sussstoff|xylitol|sorbitol|erytryt|erythrit",
@@ -90,8 +103,11 @@ const PATTERNS: Record<FilterId, string> = {
 };
 
 const REGEX = Object.fromEntries(
-  FILTER_IDS.map((id) => [id, new RegExp(PATTERNS[id], "iu")]),
-) as Record<FilterId, RegExp>;
+  FILTER_IDS.filter((id): id is TextId => !isSpecial(id)).map((id) => [
+    id,
+    new RegExp(PATTERNS[id], "iu"),
+  ]),
+) as Record<TextId, RegExp>;
 
 export const FILTER_LABEL: Record<FilterId, TKey> = {
   gluten: "filter_gluten",
@@ -107,6 +123,17 @@ export const FILTER_LABEL: Record<FilterId, TKey> = {
   mustard: "filter_mustard",
   palm: "filter_palm",
   sweeteners: "filter_sweeteners",
+  seedoils: "filter_seedoils",
+  ultra: "filter_ultra",
+  vegan: "filter_vegan",
+  vegetarian: "filter_vegetarian",
+};
+
+/** What a hit is called in the warning: "not vegan" reads better than "Vegan only". */
+export const FILTER_HIT_LABEL: Record<FilterId, TKey> = {
+  ...FILTER_LABEL,
+  vegan: "filter_hit_vegan",
+  vegetarian: "filter_hit_vegetarian",
 };
 
 export const isFilterId = (value: string): value is FilterId =>
@@ -116,6 +143,16 @@ export interface FilterCheck {
   /** False when the product has no ingredient list, so nothing could be checked. */
   checked: boolean;
   hits: FilterId[];
+  /** Active filters the data could not answer (no NOVA group, no vegan analysis). */
+  unchecked: FilterId[];
+}
+
+/** Open Food Facts' analysis of one diet: true = it breaks the diet, null = unknown. */
+function breaksDiet(tags: readonly string[] | undefined, diet: "vegan" | "vegetarian") {
+  if (!tags || tags.length === 0) return null;
+  if (tags.includes(`en:non-${diet}`) || tags.includes(`en:maybe-${diet}`)) return true;
+  if (tags.includes(`en:${diet}`)) return false;
+  return null;
 }
 
 export function checkFilters(product: Product, active: readonly string[]): FilterCheck {
@@ -123,6 +160,22 @@ export function checkFilters(product: Product, active: readonly string[]): Filte
   const text = [product.ingredientsText, ...product.additiveTags].join(" ").trim();
   const hasIngredients =
     product.ingredientsText.trim().length > 0 || product.additiveTags.length > 0;
-  if (!hasIngredients) return { checked: false, hits: [] };
-  return { checked: true, hits: ids.filter((id) => REGEX[id].test(text)) };
+  const hits: FilterId[] = [];
+  const unchecked: FilterId[] = [];
+  for (const id of ids) {
+    if (id === "ultra") {
+      if (product.nova === null) unchecked.push(id);
+      else if (product.nova === 4) hits.push(id);
+    } else if (id === "vegan" || id === "vegetarian") {
+      const broken = breaksDiet(product.analysisTags, id);
+      if (broken === null) unchecked.push(id);
+      else if (broken) hits.push(id);
+    } else if (!hasIngredients) {
+      unchecked.push(id);
+    } else if (REGEX[id].test(text)) {
+      hits.push(id);
+    }
+  }
+  // Nothing at all could be answered: the product has no data for these filters.
+  return { checked: ids.length > 0 && unchecked.length < ids.length, hits, unchecked };
 }

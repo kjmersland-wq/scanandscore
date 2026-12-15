@@ -27,8 +27,8 @@ export const originQueryOptions = queryOptions({
 /** Title, description, share tags, canonical and hreflang alternates for a localized page. */
 export function localizedHead(opts: {
   lang: Lang;
-  /** Path after the language prefix, e.g. "" or "/compare". */
-  path: string;
+  /** Path after the language prefix, e.g. "" or "/compare". A function when it differs per language. */
+  path: string | ((lang: Lang) => string);
   title: string;
   description: string;
   origin: string | undefined;
@@ -36,7 +36,8 @@ export function localizedHead(opts: {
   /** schema.org data for this page, written as JSON-LD. */
   jsonLd?: object[];
 }) {
-  const { lang, path, title, description } = opts;
+  const { lang, title, description } = opts;
+  const pathFor = (l: Lang) => (typeof opts.path === "function" ? opts.path(l) : opts.path);
   const origin = BRAND_ORIGIN;
   // Pages without an image of their own (and products without a photo) share the branded card.
   const image = opts.image ?? `${origin}${ogImagePath(lang)}`;
@@ -53,7 +54,7 @@ export function localizedHead(opts: {
       property: "og:locale:alternate",
       content: OG_LOCALE[l],
     })),
-    { property: "og:url", content: `${origin}${languagePath(lang, path)}` },
+    { property: "og:url", content: `${origin}${languagePath(lang, pathFor(lang))}` },
     { name: "twitter:card", content: "summary_large_image" },
     { property: "og:image", content: image },
     { name: "twitter:image", content: image },
@@ -69,9 +70,9 @@ export function localizedHead(opts: {
   ];
   const links = origin
     ? [
-        { rel: "canonical", href: `${origin}${languagePath(lang, path)}` },
-        ...LANGS.map((l) => ({ rel: "alternate", hrefLang: HTML_LANG[l], href: `${origin}${languagePath(l, path)}` })),
-        { rel: "alternate", hrefLang: "x-default", href: `${origin}${languagePath("en", path)}` },
+        { rel: "canonical", href: `${origin}${languagePath(lang, pathFor(lang))}` },
+        ...LANGS.map((l) => ({ rel: "alternate", hrefLang: HTML_LANG[l], href: `${origin}${languagePath(l, pathFor(l))}` })),
+        { rel: "alternate", hrefLang: "x-default", href: `${origin}${languagePath("en", pathFor("en"))}` },
       ]
     : [];
   const scripts = (opts.jsonLd ?? []).map((data) => toScript(data as Record<string, unknown>));

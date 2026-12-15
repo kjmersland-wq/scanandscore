@@ -39,6 +39,9 @@ describe("personal filters", () => {
     expect(checkFilters(product("milk, egg"), ["egg"]).hits).toEqual(["egg"]);
   });
   it("says so when there is no ingredient list to check", () => {
-    expect(checkFilters(product(""), FILTER_IDS)).toEqual({ checked: false, hits: [] });
+    const none = checkFilters(product(""), FILTER_IDS);
+    expect(none.checked).toBe(false);
+    expect(none.hits).toEqual([]);
+    expect(none.unchecked).toHaveLength(FILTER_IDS.length);
   });
 });

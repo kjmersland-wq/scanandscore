@@ -1,6 +1,6 @@
 // Structured data (schema.org JSON-LD) for search engines. Every fact here is also visible on the page.
 import { HTML_LANG, t, type Lang, type TKey } from "./i18n";
-import { languagePath } from "./paths";
+import { languagePath, productSubPath } from "./paths";
 import { PRO_PRICE } from "./pricing";
 import { BRAND_ORIGIN } from "./seo";
 
@@ -89,8 +89,28 @@ export function faqPage(lang: Lang): Json {
 
 export function productData(
   lang: Lang,
-  product: { ean: string; name: string; brand: string; image: string | null },
+  product: {
+    ean: string;
+    name: string;
+    brand: string;
+    image: string | null;
+    score?: number;
+    nova?: number | null;
+    ingredients?: string;
+    additives?: string[];
+  },
 ): Json {
+  const property = (name: string, value: string | number) => ({
+    "@type": "PropertyValue",
+    name,
+    value,
+  });
+  const extra = [
+    ...(product.score !== undefined ? [property("Scan & Score (0–100)", product.score)] : []),
+    ...(product.nova ? [property("NOVA", product.nova)] : []),
+    ...(product.additives?.length ? [property("Additives", product.additives.join(", "))] : []),
+    ...(product.ingredients ? [property("Ingredients", product.ingredients.slice(0, 600))] : []),
+  ];
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -99,6 +119,7 @@ export function productData(
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     ...(product.image ? { image: product.image } : {}),
     description: t(lang, "seo_product_desc"),
-    url: abs(lang, `/product/${product.ean}`),
+    url: abs(lang, productSubPath(lang, product.ean, product.name)),
+    ...(extra.length ? { additionalProperty: extra } : {}),
   };
 }

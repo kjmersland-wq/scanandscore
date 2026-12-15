@@ -110,7 +110,7 @@ function Column({ lang, goal, scan }: { lang: Lang; goal: Goal; scan: ScanResult
   return (
     <>
       <Link
-        {...productLink(lang, product.ean, goal)}
+        {...productLink(lang, product.ean, goal, product.name)}
         className="rounded-sm focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
       >
         <span className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-sm bg-muted">

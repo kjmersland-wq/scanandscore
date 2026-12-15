@@ -9,7 +9,9 @@ import { scoreProduct, type Goal, type Product, type ScanResult } from "./scorin
 export const ALTERNATIVES_BELOW = 60;
 /** An alternative must beat the product by this many points, and reach MIN_SCORE. */
 export const MIN_GAIN = 10;
-export const MIN_SCORE = 50;
+export const MIN_SCORE = 55;
+/** The aim: alternatives that reach this score. Used alone when there are any, so a 72 beats a 58. */
+export const TARGET_SCORE = 70;
 const MAX_SHOWN = 3;
 const COUNTRY: Partial<Record<Lang, string>> = {
   no: "en:norway",
@@ -75,7 +77,9 @@ export function pickAlternatives(
     seen.add(product.name.toLowerCase());
     picked.push({ result, gain, reasons: whyBetter(current, result) });
   }
-  return picked.sort((x, y) => y.result.score - x.result.score).slice(0, MAX_SHOWN);
+  const ranked = picked.sort((x, y) => y.result.score - x.result.score);
+  const onTarget = ranked.filter((a) => a.result.score >= TARGET_SCORE);
+  return (onTarget.length > 0 ? onTarget : ranked).slice(0, MAX_SHOWN);
 }
 
 async function search(tag: string, country: string | undefined): Promise<Product[]> {

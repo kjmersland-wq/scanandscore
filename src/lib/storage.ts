@@ -177,3 +177,12 @@ export function toggleFilter(id: string) {
   const active = read<string[]>(FILTERS_KEY, EMPTY_FILTERS);
   write(FILTERS_KEY, active.includes(id) ? active.filter((f) => f !== id) : [...active, id]);
 }
+
+// --- "Add to home screen" hint: appears after the first finished scan, once ---
+// "" = no scan yet, "pending" = show it, "done" = closed or installed.
+const INSTALL_KEY = "ps:install-hint";
+export const useInstallHint = () => useStored<string>(INSTALL_KEY, "");
+export function markFirstScan() {
+  if (read<string>(INSTALL_KEY, "") === "") write(INSTALL_KEY, "pending");
+}
+export const closeInstallHint = () => write(INSTALL_KEY, "done");

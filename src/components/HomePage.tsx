@@ -5,6 +5,7 @@ import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { GoalPicker } from "@/components/GoalPicker";
 import { LabelScan } from "@/components/LabelScan";
 import { FilterPicker } from "@/components/PersonalFilters";
+import { ProductSearch } from "@/components/ProductSearch";
 import { PlansSection } from "@/components/PlansSection";
 import { ProUnlockBox } from "@/components/ProUnlock";
 import { canUnlockPro, useAllowedGoal, useHasPro } from "@/lib/pro";
@@ -90,6 +91,8 @@ export function Home() {
             </p>
           )}
         </form>
+
+        <ProductSearch lang={lang} goal={goal} />
       </section>
 
       <section>
@@ -111,7 +114,7 @@ export function Home() {
             {recent.map((item) => (
               <li key={item.ean}>
                 <Link
-                  {...productLink(lang, item.ean, goal)}
+                  {...productLink(lang, item.ean, goal, item.name)}
                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   <span className="flex size-12 items-center justify-center overflow-hidden rounded-sm bg-muted">

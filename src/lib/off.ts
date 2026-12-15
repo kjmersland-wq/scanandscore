@@ -5,7 +5,7 @@ export const OFF_FIELDS = [
   "code", "product_name", "generic_name", "brands", "quantity", "nova_group", "additives_tags",
   "categories_tags", "ingredients_n", "image_front_small_url", "image_front_url", "nutriments",
   "ingredients_text", "ingredients_text_pl", "ingredients_text_nb", "ingredients_text_no",
-  "ingredients_text_de", "ingredients_text_en",
+  "ingredients_text_de", "ingredients_text_en", "ingredients_analysis_tags",
 ].join(",");
 
 type Json = Record<string, unknown>;
@@ -54,6 +54,7 @@ export function toProduct(ean: string, raw: Json): Product {
     additiveTags: strings(raw["additives_tags"]),
     ingredientsText: [...texts].join(" | "),
     ingredientsCount: num(raw["ingredients_n"]),
+    analysisTags: strings(raw["ingredients_analysis_tags"]),
     ...(contributed ? { contributed } : {}),
   };
 }

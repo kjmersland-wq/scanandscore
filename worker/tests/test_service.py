@@ -103,3 +103,12 @@ def test_same_input_gives_identical_bytes():
         return asyncio.run(handle("GET", f"https://api.test/api/scan/{EAN}", Store(), fetch_raw))[1]
 
     assert once() == once()
+
+
+def test_the_ingredients_analysis_is_kept_for_the_vegan_and_vegetarian_filters():
+    from off import FIELDS, to_product
+
+    assert "ingredients_analysis_tags" in FIELDS.split(",")
+    product = to_product("1", {"product_name": "x", "ingredients_analysis_tags": ["en:vegan", 3]})
+    assert product["analysisTags"] == ["en:vegan"]
+    assert to_product("1", {"product_name": "x"})["analysisTags"] == []

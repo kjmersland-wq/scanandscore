@@ -11,6 +11,8 @@ import {
 } from "@/lib/confidence";
 import { t, type Lang } from "@/lib/i18n";
 import { productLink } from "@/lib/paths";
+import { useHasPro } from "@/lib/pro";
+import { toggleShelf, useShelf } from "@/lib/storage";
 import type { Goal, Grade, ScanResult } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +90,8 @@ export function Alternatives({ lang, data, goal }: { lang: Lang; data: ScanResul
     staleTime: 60 * 60_000,
     retry: false,
   });
+  const hasPro = useHasPro();
+  const shelf = useShelf();
   if (!wanted || (!isPending && (!found || found.length === 0))) return null;
 
   return (
@@ -102,7 +106,7 @@ export function Alternatives({ lang, data, goal }: { lang: Lang; data: ScanResul
         {(found ?? []).map(({ result, gain, reasons }) => (
           <li key={result.product.ean}>
             <Link
-              {...productLink(lang, result.product.ean, goal)}
+              {...productLink(lang, result.product.ean, goal, result.product.name)}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
             >
               <span className="flex size-12 items-center justify-center overflow-hidden rounded-sm bg-muted">
@@ -140,6 +144,17 @@ export function Alternatives({ lang, data, goal }: { lang: Lang; data: ScanResul
                 </span>
               </span>
             </Link>
+            {hasPro && (
+              <button
+                type="button"
+                data-testid="alt-compare"
+                aria-pressed={shelf.includes(result.product.ean)}
+                onClick={() => toggleShelf(result.product.ean)}
+                className="mx-3 mb-3 cursor-pointer rounded-md border-2 border-rule px-3 py-1.5 text-sm font-bold transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+              >
+                {t(lang, shelf.includes(result.product.ean) ? "remove_compare" : "add_compare")}
+              </button>
+            )}
           </li>
         ))}
       </ul>

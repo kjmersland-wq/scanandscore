@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, notFound, useLocation, useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { Check, Minus, Plus, TriangleAlert } from "lucide-react";
+import { Check, Link2, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GoalPicker } from "@/components/GoalPicker";
 import { FilterResult } from "@/components/PersonalFilters";
@@ -17,11 +17,11 @@ import { GRADE_CHIP, RISK_CHIP } from "@/lib/grade";
 import { isLang, t, type TKey } from "@/lib/i18n";
 import { scanQueryOptions } from "@/lib/scan";
 import { goalSearch, parseGoal, type HiddenId, type Nutrients } from "@/lib/scoring";
-import { addRecent, setGoal, setHistoryPro, toggleShelf, useShelf } from "@/lib/storage";
+import { addRecent, markFirstScan, setGoal, setHistoryPro, toggleShelf, useShelf } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
 import { cn } from "@/lib/utils";
 
-import { homeLink, productLink } from "@/lib/paths";
+import { eanFromParam, homeLink, productLink, productPath } from "@/lib/paths";
 const NUTRIENT_ROWS: { key: keyof Nutrients; label: TKey; unit: string }[] = [
   { key: "kcal", label: "n_energy", unit: "kcal" },
   { key: "carbs", label: "n_carbs", unit: "g" },
@@ -42,7 +42,7 @@ export function ProductPage() {
   const hasPro = useHasPro();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const ean = normalizeEan(params.ean ?? "") ?? params.ean ?? "";
+  const ean = normalizeEan(eanFromParam(params.ean ?? "") ?? "") ?? params.ean ?? "";
   const { data } = useSuspenseQuery(scanQueryOptions(ean, lang, goal));
   if (!data) throw notFound();
 
@@ -50,10 +50,12 @@ export function ProductPage() {
   const onShelf = shelf.includes(ean);
   const [shelfFull, setShelfFull] = useState(false);
   const [shelfLocked, setShelfLocked] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const { product, score, grade } = data;
 
   useEffect(() => {
     setHistoryPro(hasPro);
+    markFirstScan();
     addRecent({ ean, name: product.name, brand: product.brand, image: product.image, score, grade });
   }, [ean, hasPro, product.name, product.brand, product.image, score, grade]);
 
@@ -111,7 +113,7 @@ export function ProductPage() {
             value={goal}
             onChange={(next) => {
               setGoal(next);
-              void navigate({ ...productLink(lang, ean, next), replace: true, resetScroll: false });
+              void navigate({ ...productLink(lang, ean, next, product.name), replace: true, resetScroll: false });
             }}
           />
         </div>
@@ -149,6 +151,25 @@ export function ProductPage() {
           pathname={pathname}
           className={cn(outlineButton, "w-full bg-card hover:bg-secondary")}
         />
+        <button
+          type="button"
+          data-testid="copy-link"
+          onClick={() => {
+            void navigator.clipboard
+              ?.writeText(
+                `${window.location.origin}${productPath(lang, ean, product.name)}${window.location.search}`,
+              )
+              .then(() => {
+                setLinkCopied(true);
+                window.setTimeout(() => setLinkCopied(false), 2500);
+              })
+              .catch(() => undefined);
+          }}
+          className={cn(outlineButton, "bg-card hover:bg-secondary")}
+        >
+          {linkCopied ? <Check className="size-5 shrink-0" /> : <Link2 className="size-5 shrink-0" />}
+          {t(lang, linkCopied ? "link_copied" : "copy_link")}
+        </button>
         {shelfLocked && !hasPro && (
           <div className="sm:col-span-2">
             <ProLockNotice lang={lang} />
