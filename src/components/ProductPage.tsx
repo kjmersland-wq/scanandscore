@@ -1,9 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, notFound, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Link, notFound, useLocation, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { Check, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GoalPicker } from "@/components/GoalPicker";
 import { ProLockNotice } from "@/components/ProLockNotice";
+import { ProPreview } from "@/components/ProPreview";
+import { ShareFindButton } from "@/components/ShareFindButton";
 import { useAllowedGoal, useHasPro } from "@/lib/pro";
 import { ProductNotFound, RouteError } from "@/components/route-states";
 import { ScoreGauge } from "@/components/ScoreGauge";
@@ -37,6 +39,7 @@ export function ProductPage() {
   const goal = useAllowedGoal(parseGoal(useSearch({ strict: false }).goal));
   const hasPro = useHasPro();
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const ean = normalizeEan(params.ean ?? "") ?? params.ean ?? "";
   const { data } = useSuspenseQuery(scanQueryOptions(ean, lang, goal));
   if (!data) throw notFound();
@@ -111,6 +114,8 @@ export function ProductPage() {
         </div>
       </section>
 
+      {!hasPro && <ProPreview lang={lang} product={product} />}
+
       <div className="grid gap-2 sm:grid-cols-2">
         <button
           type="button"
@@ -131,6 +136,12 @@ export function ProductPage() {
         <Link {...homeLink(lang)} className={cn(outlineButton, "bg-primary text-primary-foreground hover:bg-primary/90")}>
           {t(lang, "scan_another")}
         </Link>
+        <ShareFindButton
+          lang={lang}
+          data={data}
+          pathname={pathname}
+          className={cn(outlineButton, "w-full bg-card hover:bg-secondary")}
+        />
         {shelfLocked && !hasPro && (
           <div className="sm:col-span-2">
             <ProLockNotice lang={lang} />

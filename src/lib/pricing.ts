@@ -1,6 +1,6 @@
 import type { Lang } from "./i18n";
 
-// Pro is sold as one yearly subscription only; there is no monthly plan.
+// Pro is sold as one one-time payment (no subscription) and unlocked with a Polar license key.
 // The owner chose to show the price range in euro in every language edition.
 // The public Polar checkout link for Pro. Its success address is set in Polar.
 export const PRO_CHECKOUT_URL =
