@@ -62,7 +62,7 @@ export function ProPreview({ lang, product }: { lang: Lang; product: Product }) 
         data-testid="pro-preview-cta"
         className="mt-4 block rounded-md border-2 border-rule bg-primary px-5 py-3 text-center font-extrabold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
       >
-        {t(lang, "plan_cta_pro")} · {t(lang, "plan_price", { price: PRO_PRICE[lang] })}
+        {t(lang, "plan_cta_pro", { price: PRO_PRICE[lang] })}
       </a>
     </section>
   );

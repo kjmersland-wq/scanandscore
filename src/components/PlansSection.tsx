@@ -31,6 +31,7 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
       <h2 id="plans-title" className="label-title mb-3 text-2xl">
         {t(lang, "plans_title")}
       </h2>
+      <p className="-mt-1 mb-3 text-muted-foreground">{t(lang, "plans_intro")}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <article data-testid="plan-free" className="label-box flex flex-col p-5">
           <h3 className="label-title text-3xl">{t(lang, "plan_free")}</h3>
@@ -60,6 +61,7 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
             <span className="block text-sm text-muted-foreground">{t(lang, "plan_yearly")}</span>
           </p>
           <ul className="mt-4 flex-1 space-y-2">
+            <li className="font-bold">{t(lang, "plan_everything")}</li>
             <Feature
               text={t(lang, "plan_p_goals", {
                 a: t(lang, "goal_satiety"),
@@ -81,7 +83,7 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
               href={proCheckoutUrl(lang)}
               className={`${cta} block bg-primary text-center text-primary-foreground hover:bg-primary/90`}
             >
-              {t(lang, "plan_cta_pro")}
+              {t(lang, "plan_cta_pro", { price: PRO_PRICE[lang] })}
             </a>
           )}
           {sales && !settled && (
