@@ -1,7 +1,7 @@
 // Open Food Facts lookup (free, open data). Returns the trimmed Product the scoring engine needs.
 import type { Product } from "./scoring";
 
-const FIELDS = [
+export const OFF_FIELDS = [
   "code", "product_name", "generic_name", "brands", "quantity", "nova_group", "additives_tags",
   "categories_tags", "ingredients_n", "image_front_small_url", "image_front_url", "nutriments",
   "ingredients_text", "ingredients_text_pl", "ingredients_text_nb", "ingredients_text_no",
@@ -60,7 +60,7 @@ export function toProduct(ean: string, raw: Json): Product {
 
 /** Returns null when the product is not in the database; throws on network failure. */
 export async function fetchOffProduct(ean: string): Promise<Product | null> {
-  const url = `https://world.openfoodfacts.org/api/v2/product/${ean}.json?fields=${FIELDS}`;
+  const url = `https://world.openfoodfacts.org/api/v2/product/${ean}.json?fields=${OFF_FIELDS}`;
   // Browsers forbid setting User-Agent; Open Food Facts asks server callers to identify themselves.
   const init: RequestInit =
     typeof window === "undefined" ? { headers: { "User-Agent": "Scan & Score/0.1 (web app)" } } : {};

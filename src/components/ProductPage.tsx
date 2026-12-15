@@ -4,6 +4,7 @@ import { Check, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GoalPicker } from "@/components/GoalPicker";
 import { FilterResult } from "@/components/PersonalFilters";
+import { Alternatives, NovaConfidence } from "@/components/ProductInsights";
 import { ProLockNotice } from "@/components/ProLockNotice";
 import { ProPreview } from "@/components/ProPreview";
 import { ShareFindButton } from "@/components/ShareFindButton";
@@ -118,6 +119,8 @@ export function ProductPage() {
 
       {hasPro && <FilterResult lang={lang} product={product} />}
 
+      <NovaConfidence lang={lang} data={data} />
+
       {!hasPro && <ProPreview lang={lang} product={product} />}
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -157,6 +160,8 @@ export function ProductPage() {
           </p>
         )}
       </div>
+
+      <Alternatives lang={lang} data={data} goal={goal} />
 
       <section>
         <h2 className="label-title mb-3 text-2xl">{t(lang, "why")}</h2>

@@ -83,6 +83,30 @@ export function HelpPage() {
         </dl>
       </section>
 
+      <section
+        className="label-box p-5 sm:p-7"
+        aria-labelledby="help-signals"
+        data-testid="help-signals"
+      >
+        <h2 id="help-signals" className="label-title mb-4 text-2xl">
+          {t(lang, "help_signals_title")}
+        </h2>
+        <dl className="space-y-4">
+          <div>
+            <dt className="font-bold">{t(lang, "nova_title")}</dt>
+            <dd className="mt-0.5 leading-snug text-muted-foreground">{t(lang, "help_nova_d")}</dd>
+          </div>
+          <div>
+            <dt className="font-bold">{t(lang, "conf_title")}</dt>
+            <dd className="mt-0.5 leading-snug text-muted-foreground">{t(lang, "help_conf_d")}</dd>
+          </div>
+          <div>
+            <dt className="font-bold">{t(lang, "alt_title")}</dt>
+            <dd className="mt-0.5 leading-snug text-muted-foreground">{t(lang, "help_alt_d")}</dd>
+          </div>
+        </dl>
+      </section>
+
       <section className="label-box p-5 sm:p-7" aria-labelledby="help-photo">
         <h2 id="help-photo" className="label-title text-2xl">
           {t(lang, "help_photo_title")}
