@@ -146,6 +146,21 @@ export function Home() {
         )}
       </section>
 
+      <section className="label-box p-5 sm:p-7" aria-labelledby="home-how" data-testid="score-how">
+        <h2 id="home-how" className="label-title mb-2 text-2xl">
+          {t(lang, "how_title")}
+        </h2>
+        <p className="leading-snug text-muted-foreground">{t(lang, "how_intro")}</p>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 leading-snug">
+          {(["how_nova", "how_ing", "how_nut"] as const).map((key) => (
+            <li key={key}>{t(lang, key)}</li>
+          ))}
+        </ul>
+        <p className="mt-3 border-t-2 border-rule pt-2 font-mono text-xs font-semibold">
+          {t(lang, "how_scale")}
+        </p>
+      </section>
+
       <PlansSection lang={lang} onStart={() => setScanning(true)} />
 
       {canUnlockPro(lang) && <ProUnlockBox />}
@@ -166,8 +181,6 @@ export function Home() {
           {t(lang, "about_title")}
         </h2>
         <p className="leading-snug text-muted-foreground">{t(lang, "about_text")}</p>
-        <h2 className="label-title mb-2 mt-5 text-2xl">{t(lang, "how_title")}</h2>
-        <p className="leading-snug text-muted-foreground">{t(lang, "how_text")}</p>
       </section>
     </div>
   );
