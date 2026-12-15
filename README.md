@@ -47,7 +47,7 @@ Set these on the server. Nothing is for sale and nothing is locked until the thr
 |---|---|
 | `POLAR_ACCESS_TOKEN` | Organization token (secret). Scopes: `checkouts:read`, `benefits:read`, `license_keys:read` |
 | `POLAR_ORGANIZATION_ID` | Organization ID |
-| `POLAR_PRODUCT_ID` | The yearly €11 product, with a License Keys benefit |
+| `POLAR_PRODUCT_ID` | The one-time €11 product, with a License Keys benefit |
 | `POLAR_SERVER` | `sandbox` for testing; leave out for real sales |
 | `POLAR_WEBHOOK_SECRET` | Secret of the webhook (secret) |
 | `RESEND_API_KEY` | Resend key (secret) |

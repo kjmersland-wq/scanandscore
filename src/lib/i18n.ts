@@ -206,8 +206,8 @@ const en = {
   plan_free_price: "Always free",
   plan_pro: "Pro",
   plan_pro_desc: "Goal modes, shelf comparison and personal filters.",
-  plan_price: "{price} per year",
-  plan_yearly: "One yearly payment. No monthly plan.",
+  plan_price: "{price} one-time",
+  plan_yearly: "One payment. No subscription.",
   plan_cta_free: "Start scanning",
   plan_cta_pro: "Upgrade to Pro",
   plan_soon: "Coming soon",
@@ -273,7 +273,7 @@ const en = {
   mail_intro: "Thank you for buying Scan & Score Pro!",
   mail_activate: "Activate Pro on this device",
   mail_other_device: "On another device, enter this key under “Already have Pro?”:",
-  mail_help: "Keep this email. You manage your subscription through the link in the receipt from Polar.",
+  mail_help: "Keep this email. You can use the key again on any new device. Your receipt comes from Polar.",
 };
 
 export type TKey = keyof typeof en;
@@ -461,8 +461,8 @@ const no: Dict = {
   plan_free_price: "Alltid gratis",
   plan_pro: "Pro",
   plan_pro_desc: "Målmodus, hylle-sammenligning og personlige filtre.",
-  plan_price: "{price} per år",
-  plan_yearly: "Én betaling i året. Ingen månedsplan.",
+  plan_price: "{price} én gang",
+  plan_yearly: "Én betaling. Ingen abonnement.",
   plan_cta_free: "Start å skanne",
   plan_cta_pro: "Oppgrader til Pro",
   plan_soon: "Kommer snart",
@@ -528,7 +528,7 @@ const no: Dict = {
   mail_intro: "Takk for at du kjøpte Scan & Score Pro!",
   mail_activate: "Aktiver Pro på denne enheten",
   mail_other_device: "På en annen enhet skriver du inn denne nøkkelen under «Har du Pro allerede?»:",
-  mail_help: "Ta vare på denne e-posten. Abonnementet styrer du via lenken i kvitteringen fra Polar.",
+  mail_help: "Ta vare på denne e-posten. Du kan bruke nøkkelen på nye enheter. Kvitteringen kommer fra Polar.",
 };
 
 const pl: Dict = {
@@ -713,8 +713,8 @@ const pl: Dict = {
   plan_free_price: "Zawsze za darmo",
   plan_pro: "Pro",
   plan_pro_desc: "Tryby celów, porównanie na półce i filtry osobiste.",
-  plan_price: "{price} rocznie",
-  plan_yearly: "Jedna płatność w roku. Bez planu miesięcznego.",
+  plan_price: "{price} jednorazowo",
+  plan_yearly: "Jedna płatność. Bez subskrypcji.",
   plan_cta_free: "Zacznij skanować",
   plan_cta_pro: "Przejdź na Pro",
   plan_soon: "Już wkrótce",
@@ -780,7 +780,7 @@ const pl: Dict = {
   mail_intro: "Dziękujemy za zakup Scan & Score Pro!",
   mail_activate: "Aktywuj Pro na tym urządzeniu",
   mail_other_device: "Na innym urządzeniu wpisz ten klucz w polu „Masz już Pro?”:",
-  mail_help: "Zachowaj tę wiadomość. Subskrypcją zarządzasz przez link w potwierdzeniu od Polar.",
+  mail_help: "Zachowaj tę wiadomość. Klucza możesz użyć na każdym nowym urządzeniu. Potwierdzenie zakupu przyśle Polar.",
 };
 
 const de: Dict = {
@@ -965,8 +965,8 @@ const de: Dict = {
   plan_free_price: "Immer kostenlos",
   plan_pro: "Pro",
   plan_pro_desc: "Zielmodi, Regalvergleich und persönliche Filter.",
-  plan_price: "{price} pro Jahr",
-  plan_yearly: "Eine Zahlung pro Jahr. Kein Monatsabo.",
+  plan_price: "{price} einmalig",
+  plan_yearly: "Eine Zahlung. Kein Abo.",
   plan_cta_free: "Scannen starten",
   plan_cta_pro: "Auf Pro upgraden",
   plan_soon: "Kommt bald",
@@ -1032,7 +1032,7 @@ const de: Dict = {
   mail_intro: "Danke, dass du Scan & Score Pro gekauft hast!",
   mail_activate: "Pro auf diesem Gerät aktivieren",
   mail_other_device: "Auf einem anderen Gerät gibst du diesen Schlüssel unter „Du hast schon Pro?“ ein:",
-  mail_help: "Bewahre diese E-Mail auf. Dein Abo verwaltest du über den Link im Beleg von Polar.",
+  mail_help: "Bewahre diese E-Mail auf. Den Schlüssel kannst du auf jedem neuen Gerät verwenden. Den Beleg schickt Polar.",
 };
 
 const DICT: Record<Lang, Dict> = { en, no, pl, de };
