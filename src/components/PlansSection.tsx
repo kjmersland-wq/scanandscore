@@ -59,12 +59,7 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
         </article>
 
         <article data-testid="plan-pro" className="label-box flex flex-col p-5">
-          <h3 className="label-title flex items-center gap-2 text-3xl">
-            {t(lang, "plan_pro")}
-            <span className="rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-normal text-accent-foreground">
-              PRO
-            </span>
-          </h3>
+          <h3 className="label-title text-3xl">{t(lang, "plan_pro")}</h3>
           <p className="mt-1 text-muted-foreground">{t(lang, "plan_pro_desc")}</p>
           <p className="mt-4 border-y-2 border-rule py-2">
             <span data-testid="pro-price" className="block font-mono text-lg font-semibold">
