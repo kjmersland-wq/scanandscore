@@ -206,8 +206,8 @@ const en = {
   plan_free_price: "Always free",
   plan_pro: "Pro",
   plan_pro_desc: "Goal modes, shelf comparison and personal filters.",
-  plan_price: "{price} one-time",
-  plan_yearly: "One payment. No subscription.",
+  plan_price: "{price} per year",
+  plan_yearly: "One yearly payment. No monthly plan.",
   plan_cta_free: "Start scanning",
   plan_cta_pro: "Upgrade to Pro",
   plan_soon: "Coming soon",
@@ -253,6 +253,10 @@ const en = {
   help_grow: "That’s how Scan & Score grows – one product at a time, with your help.",
   help_illustration: "A phone held steady over the ingredient list on the back of a package, with a check mark showing it’s ready for the photo.",
   help_cta: "Ready? Start scanning",
+  help_pro_title: "Free and Pro",
+  help_pro_free_t: "Free",
+  help_pro_free_d: "Unlimited scanning, the score, additives and the standard goal.",
+  help_pro_pro_d: "Extra goals (“Feel fuller”, “Mindful of blood sugar”) and shelf comparison of up to 3 products.",
   pro_locked: "This is part of Pro.",
   pro_see: "See Pro",
   pro_active: "Pro is active on this device.",
@@ -269,7 +273,7 @@ const en = {
   mail_intro: "Thank you for buying Scan & Score Pro!",
   mail_activate: "Activate Pro on this device",
   mail_other_device: "On another device, enter this key under “Already have Pro?”:",
-  mail_help: "Keep this email. You can use the key again on any new device. Your receipt comes from Polar.",
+  mail_help: "Keep this email. You manage your subscription through the link in the receipt from Polar.",
 };
 
 export type TKey = keyof typeof en;
@@ -457,8 +461,8 @@ const no: Dict = {
   plan_free_price: "Alltid gratis",
   plan_pro: "Pro",
   plan_pro_desc: "Målmodus, hylle-sammenligning og personlige filtre.",
-  plan_price: "{price} én gang",
-  plan_yearly: "Én betaling. Ingen abonnement.",
+  plan_price: "{price} per år",
+  plan_yearly: "Én betaling i året. Ingen månedsplan.",
   plan_cta_free: "Start å skanne",
   plan_cta_pro: "Oppgrader til Pro",
   plan_soon: "Kommer snart",
@@ -504,6 +508,10 @@ const no: Dict = {
   help_grow: "Slik bygges Scan & Score ut – én vare om gangen, med din hjelp.",
   help_illustration: "En mobil som holdes rolig over innholdsdeklarasjonen på baksiden av en pakke, med et hakemerke som viser at den er klar for bilde.",
   help_cta: "Klar? Start å skanne",
+  help_pro_title: "Gratis og Pro",
+  help_pro_free_t: "Gratis",
+  help_pro_free_d: "Ubegrenset skanning, score, E-stoffer og standardmålet.",
+  help_pro_pro_d: "Ekstra mål («God og varig metthet», «Blodsukker i fokus») og hylle-sammenligning av opptil 3 varer.",
   pro_locked: "Dette er en del av Pro.",
   pro_see: "Se Pro",
   pro_active: "Pro er aktivert på denne enheten.",
@@ -520,7 +528,7 @@ const no: Dict = {
   mail_intro: "Takk for at du kjøpte Scan & Score Pro!",
   mail_activate: "Aktiver Pro på denne enheten",
   mail_other_device: "På en annen enhet skriver du inn denne nøkkelen under «Har du Pro allerede?»:",
-  mail_help: "Ta vare på denne e-posten. Du kan bruke nøkkelen på nye enheter. Kvitteringen kommer fra Polar.",
+  mail_help: "Ta vare på denne e-posten. Abonnementet styrer du via lenken i kvitteringen fra Polar.",
 };
 
 const pl: Dict = {
@@ -705,8 +713,8 @@ const pl: Dict = {
   plan_free_price: "Zawsze za darmo",
   plan_pro: "Pro",
   plan_pro_desc: "Tryby celów, porównanie na półce i filtry osobiste.",
-  plan_price: "{price} jednorazowo",
-  plan_yearly: "Jedna płatność. Bez subskrypcji.",
+  plan_price: "{price} rocznie",
+  plan_yearly: "Jedna płatność w roku. Bez planu miesięcznego.",
   plan_cta_free: "Zacznij skanować",
   plan_cta_pro: "Przejdź na Pro",
   plan_soon: "Już wkrótce",
@@ -752,6 +760,10 @@ const pl: Dict = {
   help_grow: "Tak właśnie rozwija się Scan & Score – produkt po produkcie, z Twoją pomocą.",
   help_illustration: "Telefon trzymany nieruchomo nad składem z tyłu opakowania, ze znaczkiem potwierdzającym gotowość do zdjęcia.",
   help_cta: "Gotowe? Zacznij skanować",
+  help_pro_title: "Darmowe i Pro",
+  help_pro_free_t: "Darmowe",
+  help_pro_free_d: "Skanowanie bez ograniczeń, wynik, dodatki i cel standardowy.",
+  help_pro_pro_d: "Dodatkowe cele („Sytość na dłużej”, „Cukier we krwi pod kontrolą”) i porównanie na półce do 3 produktów.",
   pro_locked: "To część wersji Pro.",
   pro_see: "Zobacz Pro",
   pro_active: "Pro jest aktywne na tym urządzeniu.",
@@ -768,7 +780,7 @@ const pl: Dict = {
   mail_intro: "Dziękujemy za zakup Scan & Score Pro!",
   mail_activate: "Aktywuj Pro na tym urządzeniu",
   mail_other_device: "Na innym urządzeniu wpisz ten klucz w polu „Masz już Pro?”:",
-  mail_help: "Zachowaj tę wiadomość. Klucza możesz użyć na każdym nowym urządzeniu. Potwierdzenie zakupu przyśle Polar.",
+  mail_help: "Zachowaj tę wiadomość. Subskrypcją zarządzasz przez link w potwierdzeniu od Polar.",
 };
 
 const de: Dict = {
@@ -953,8 +965,8 @@ const de: Dict = {
   plan_free_price: "Immer kostenlos",
   plan_pro: "Pro",
   plan_pro_desc: "Zielmodi, Regalvergleich und persönliche Filter.",
-  plan_price: "{price} einmalig",
-  plan_yearly: "Eine Zahlung. Kein Abo.",
+  plan_price: "{price} pro Jahr",
+  plan_yearly: "Eine Zahlung pro Jahr. Kein Monatsabo.",
   plan_cta_free: "Scannen starten",
   plan_cta_pro: "Auf Pro upgraden",
   plan_soon: "Kommt bald",
@@ -1000,6 +1012,10 @@ const de: Dict = {
   help_grow: "So wächst Scan & Score – Produkt für Produkt, mit deiner Hilfe.",
   help_illustration: "Ein Handy, das ruhig über die Zutatenliste auf der Rückseite einer Verpackung gehalten wird, mit einem Häkchen als Zeichen, dass es bereit für das Foto ist.",
   help_cta: "Bereit? Scannen starten",
+  help_pro_title: "Kostenlos und Pro",
+  help_pro_free_t: "Kostenlos",
+  help_pro_free_d: "Unbegrenzt scannen, Score, Zusatzstoffe und das Standardziel.",
+  help_pro_pro_d: "Zusätzliche Ziele („Länger satt“, „Blutzucker im Blick“) und Regalvergleich von bis zu 3 Produkten.",
   pro_locked: "Das gehört zu Pro.",
   pro_see: "Pro ansehen",
   pro_active: "Pro ist auf diesem Gerät aktiv.",
@@ -1016,7 +1032,7 @@ const de: Dict = {
   mail_intro: "Danke, dass du Scan & Score Pro gekauft hast!",
   mail_activate: "Pro auf diesem Gerät aktivieren",
   mail_other_device: "Auf einem anderen Gerät gibst du diesen Schlüssel unter „Du hast schon Pro?“ ein:",
-  mail_help: "Bewahre diese E-Mail auf. Den Schlüssel kannst du auf jedem neuen Gerät verwenden. Den Beleg schickt Polar.",
+  mail_help: "Bewahre diese E-Mail auf. Dein Abo verwaltest du über den Link im Beleg von Polar.",
 };
 
 const DICT: Record<Lang, Dict> = { en, no, pl, de };

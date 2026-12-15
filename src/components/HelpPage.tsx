@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PhotoGuideArt } from "@/components/PhotoGuideArt";
 import { t, type Lang, type TKey } from "@/lib/i18n";
 import { homeLink } from "@/lib/paths";
+import { PRO_PRICE } from "@/lib/pricing";
 import { useLang } from "@/lib/use-lang";
 
 const SCAN_STEPS: [TKey, TKey][] = [
@@ -53,6 +54,26 @@ export function HelpPage() {
           {t(lang, "help_steps")}
         </h2>
         <Steps lang={lang} steps={SCAN_STEPS} />
+      </section>
+
+      <section className="label-box p-5 sm:p-7" aria-labelledby="help-pro" data-testid="help-pro">
+        <h2 id="help-pro" className="label-title mb-4 text-2xl">
+          {t(lang, "help_pro_title")}
+        </h2>
+        <dl className="space-y-4">
+          <div>
+            <dt className="font-bold">{t(lang, "help_pro_free_t")}</dt>
+            <dd className="mt-0.5 leading-snug text-muted-foreground">
+              {t(lang, "help_pro_free_d")}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold">Pro · {t(lang, "plan_price", { price: PRO_PRICE[lang] })}</dt>
+            <dd className="mt-0.5 leading-snug text-muted-foreground">
+              {t(lang, "help_pro_pro_d")}
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section className="label-box p-5 sm:p-7" aria-labelledby="help-photo">
