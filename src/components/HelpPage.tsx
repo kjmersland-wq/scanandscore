@@ -86,12 +86,6 @@ export function HelpPage() {
       <section className="label-box p-5 sm:p-7" aria-labelledby="help-photo">
         <h2 id="help-photo" className="label-title text-2xl">
           {t(lang, "help_photo_title")}
-          <span
-            data-testid="photo-soon"
-            className="ml-2 inline-block rounded-sm border border-input px-1.5 py-0.5 align-middle font-mono text-[10px] font-semibold uppercase tracking-normal text-muted-foreground"
-          >
-            {t(lang, "plan_soon")}
-          </span>
         </h2>
         <p className="mt-2 text-muted-foreground">{t(lang, "help_photo_intro")}</p>
         <div className="mt-5 grid items-center gap-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

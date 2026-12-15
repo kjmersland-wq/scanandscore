@@ -8,27 +8,19 @@ import { PRO_PRICE, proCheckoutUrl } from "@/lib/pricing";
 const cta =
   "mt-5 w-full cursor-pointer rounded-md border-2 border-rule px-5 py-3 font-extrabold transition-colors focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring";
 
-function Feature({ text, soon }: { text: string; soon?: string }) {
+function Feature({ text }: { text: string }) {
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 leading-snug">
       <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-      <span className="min-w-0">
-        {text}
-        {soon && (
-          <span className="ml-2 inline-block rounded-sm border border-input px-1.5 py-0.5 align-middle font-mono text-[10px] font-semibold uppercase text-muted-foreground">
-            {soon}
-          </span>
-        )}
-      </span>
+      <span className="min-w-0">{text}</span>
     </li>
   );
 }
 
 const FREE_FEATURES: TKey[] = ["plan_f_scan", "plan_f_score", "plan_f_additives"];
-const PRO_SOON: TKey[] = ["plan_p_filters", "plan_p_photo", "plan_p_history"];
+const PRO_MORE: TKey[] = ["plan_p_filters", "plan_p_photo", "plan_p_history"];
 
 export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => void }) {
-  const soon = t(lang, "plan_soon");
   const sales = useSalesEnabled();
   const source = useProSource();
   // A payment or the family login does not run out; free time from contributions does.
@@ -75,8 +67,8 @@ export function PlansSection({ lang, onStart }: { lang: Lang; onStart: () => voi
               })}
             />
             <Feature text={t(lang, "plan_p_shelf")} />
-            {PRO_SOON.map((key) => (
-              <Feature key={key} text={t(lang, key)} soon={soon} />
+            {PRO_MORE.map((key) => (
+              <Feature key={key} text={t(lang, key)} />
             ))}
           </ul>
           {sales && source !== null && (

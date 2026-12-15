@@ -95,12 +95,27 @@ export interface RecentItem {
 const RECENT_KEY = "ps:recent";
 const EMPTY_RECENT: RecentItem[] = [];
 export const useRecent = () => useStored<RecentItem[]>(RECENT_KEY, EMPTY_RECENT);
+// Pro keeps a longer history and a bigger offline cache. The flag is written by the app wherever
+// Pro status is known, so code outside React (the scan lookup) can read it.
+export const RECENT_FREE = 12;
+export const RECENT_PRO = 60;
+export const PRODUCTS_FREE = 40;
+export const PRODUCTS_PRO = 150;
+const HISTORY_PRO_KEY = "ps:history-pro";
+export const setHistoryPro = (pro: boolean) => {
+  if (read<boolean>(HISTORY_PRO_KEY, false) !== pro) write(HISTORY_PRO_KEY, pro);
+};
+const historyPro = () => read<boolean>(HISTORY_PRO_KEY, false) === true;
+
+/** What the list may show: the free length without Pro, even when more is still stored. */
+export const recentLimit = (pro: boolean) => (pro ? RECENT_PRO : RECENT_FREE);
+
 export function addRecent(item: RecentItem) {
   const rest = read<RecentItem[]>(RECENT_KEY, EMPTY_RECENT).filter((r) => r.ean !== item.ean);
-  write(RECENT_KEY, [item, ...rest].slice(0, 12));
+  write(RECENT_KEY, [item, ...rest].slice(0, historyPro() ? RECENT_PRO : RECENT_FREE));
 }
 
-// --- Offline cache of looked-up products (most recent 40) ---
+// --- Offline cache of looked-up products (most recent 40, Pro 150) ---
 const PRODUCTS_KEY = "ps:products";
 export function getCachedProduct(ean: string): Product | null {
   return read<Product[]>(PRODUCTS_KEY, []).find((p) => p.ean === ean) ?? null;
@@ -108,7 +123,7 @@ export function getCachedProduct(ean: string): Product | null {
 export function cacheProduct(product: Product) {
   if (typeof window === "undefined") return;
   const rest = read<Product[]>(PRODUCTS_KEY, []).filter((p) => p.ean !== product.ean);
-  write(PRODUCTS_KEY, [product, ...rest].slice(0, 40));
+  write(PRODUCTS_KEY, [product, ...rest].slice(0, historyPro() ? PRODUCTS_PRO : PRODUCTS_FREE));
 }
 
 // --- Pro unlocked on this device with the owner's code (stored as the string "true") ---
@@ -153,3 +168,12 @@ export function getDeviceId(): string {
 const SALES_KEY = "ps:sales";
 export const useSalesFlag = () => useStored<boolean>(SALES_KEY, false) === true;
 export const setSalesFlag = (enabled: boolean) => write(SALES_KEY, enabled);
+
+// --- Personal filters (Pro): ingredients the visitor wants to avoid, by filter id (see filters.ts) ---
+const FILTERS_KEY = "ps:filters";
+const EMPTY_FILTERS: string[] = [];
+export const useFilters = () => useStored<string[]>(FILTERS_KEY, EMPTY_FILTERS);
+export function toggleFilter(id: string) {
+  const active = read<string[]>(FILTERS_KEY, EMPTY_FILTERS);
+  write(FILTERS_KEY, active.includes(id) ? active.filter((f) => f !== id) : [...active, id]);
+}

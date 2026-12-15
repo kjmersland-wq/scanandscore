@@ -3,6 +3,7 @@ import { Link, notFound, useLocation, useNavigate, useParams, useSearch } from "
 import { Check, Minus, Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GoalPicker } from "@/components/GoalPicker";
+import { FilterResult } from "@/components/PersonalFilters";
 import { ProLockNotice } from "@/components/ProLockNotice";
 import { ProPreview } from "@/components/ProPreview";
 import { ShareFindButton } from "@/components/ShareFindButton";
@@ -15,7 +16,7 @@ import { GRADE_CHIP, RISK_CHIP } from "@/lib/grade";
 import { isLang, t, type TKey } from "@/lib/i18n";
 import { scanQueryOptions } from "@/lib/scan";
 import { goalSearch, parseGoal, type HiddenId, type Nutrients } from "@/lib/scoring";
-import { addRecent, setGoal, toggleShelf, useShelf } from "@/lib/storage";
+import { addRecent, setGoal, setHistoryPro, toggleShelf, useShelf } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
 import { cn } from "@/lib/utils";
 
@@ -51,8 +52,9 @@ export function ProductPage() {
   const { product, score, grade } = data;
 
   useEffect(() => {
+    setHistoryPro(hasPro);
     addRecent({ ean, name: product.name, brand: product.brand, image: product.image, score, grade });
-  }, [ean, product.name, product.brand, product.image, score, grade]);
+  }, [ean, hasPro, product.name, product.brand, product.image, score, grade]);
 
   return (
     <article className="space-y-6">
@@ -113,6 +115,8 @@ export function ProductPage() {
           />
         </div>
       </section>
+
+      {hasPro && <FilterResult lang={lang} product={product} />}
 
       {!hasPro && <ProPreview lang={lang} product={product} />}
 

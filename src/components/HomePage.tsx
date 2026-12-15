@@ -1,24 +1,28 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ScanBarcode } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { GoalPicker } from "@/components/GoalPicker";
+import { LabelScan } from "@/components/LabelScan";
+import { FilterPicker } from "@/components/PersonalFilters";
 import { PlansSection } from "@/components/PlansSection";
 import { ProUnlockBox } from "@/components/ProUnlock";
-import { canUnlockPro, useAllowedGoal } from "@/lib/pro";
+import { canUnlockPro, useAllowedGoal, useHasPro } from "@/lib/pro";
 import { RouteError } from "@/components/route-states";
 import { normalizeEan } from "@/lib/ean";
 import { GRADE_CHIP } from "@/lib/grade";
 import { isLang, t } from "@/lib/i18n";
 import { goalSearch } from "@/lib/scoring";
-import { setGoal, useGoal, useRecent } from "@/lib/storage";
+import { recentLimit, setGoal, setHistoryPro, useGoal, useRecent } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
 
 import { homeLink, productLink } from "@/lib/paths";
 export function Home() {
   const lang = useLang();
   const goal = useAllowedGoal(useGoal());
-  const recent = useRecent();
+  const hasPro = useHasPro();
+  const recent = useRecent().slice(0, recentLimit(hasPro));
+  useEffect(() => setHistoryPro(hasPro), [hasPro]);
   const navigate = useNavigate();
   const [scanning, setScanning] = useState(false);
   const [code, setCode] = useState("");
@@ -92,6 +96,9 @@ export function Home() {
         <h2 className="label-title mb-3 text-2xl">{t(lang, "goal_title")}</h2>
         <GoalPicker lang={lang} value={goal} onChange={setGoal} />
       </section>
+
+      {hasPro && <LabelScan lang={lang} goal={goal} />}
+      {hasPro && <FilterPicker lang={lang} />}
 
       <section>
         <h2 className="label-title mb-3 text-2xl">{t(lang, "recent")}</h2>
