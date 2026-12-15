@@ -322,6 +322,15 @@ async def claim_rewards(request: Request):
     return JSONResponse(rewards_state(count, claimed), headers=PRODUCT_HEADERS)
 
 
+@app.get("/api/products-index")
+async def products_index():
+    """Names and barcodes of known products, for the sitemap."""
+    return JSONResponse(
+        {"products": await db.get_products_index()},
+        headers={**CORS, "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400"},
+    )
+
+
 @app.get("/api/products/{ean}")
 async def product_raw(ean: str):
     """The product a visitor added, in Open Food Facts shape (the app reads it before Open Food Facts)."""

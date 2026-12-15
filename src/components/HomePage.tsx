@@ -29,8 +29,7 @@ export function Home() {
   const [code, setCode] = useState("");
   const [invalid, setInvalid] = useState(false);
 
-  const openProduct = (ean: string) =>
-    navigate(productLink(lang, ean, goal));
+  const openProduct = (ean: string) => navigate(productLink(lang, ean, goal));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -161,6 +160,13 @@ export function Home() {
           }}
         />
       )}
+
+      <section className="label-box p-5 sm:p-7" aria-labelledby="home-about">
+        <h2 id="home-about" className="label-title mb-2 text-2xl">
+          {t(lang, "about_title")}
+        </h2>
+        <p className="leading-snug text-muted-foreground">{t(lang, "about_text")}</p>
+      </section>
     </div>
   );
 }

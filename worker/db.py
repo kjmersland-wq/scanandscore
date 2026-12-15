@@ -260,3 +260,37 @@ async def put_off_cache(ean: str, raw: dict) -> None:
         await asyncio.wait_for(asyncio.to_thread(write_off_cache, ean, raw), SAVE_TIMEOUT)
     except Exception as error:  # noqa: BLE001
         print(f"writing the shared cache failed: {type(error).__name__}")
+
+
+PRODUCTS_INDEX_LIMIT = 8000
+
+
+def read_products_index() -> list[dict]:
+    """Products we know by name (scanned ones from the shared cache plus contributed ones), newest first."""
+    ensure_schema()
+    with connect() as connection:
+        rows = connection.execute(
+            "SELECT ean, name FROM ("
+            " SELECT ean, raw_data->>'product_name' AS name, fetched_at AS at FROM off_products"
+            " UNION ALL"
+            " SELECT ean, raw_data->>'product_name' AS name, created_at AS at FROM contributed_products"
+            ") AS known WHERE name IS NOT NULL AND length(trim(name)) > 1 "
+            "ORDER BY at DESC LIMIT %s",
+            (PRODUCTS_INDEX_LIMIT * 2,),
+        ).fetchall()
+    seen: dict[str, str] = {}
+    for ean, name in rows:
+        if ean not in seen and ean.isdigit() and len(ean) in (8, 12, 13, 14):
+            seen[ean] = name.strip()
+    return [{"ean": ean, "name": name} for ean, name in list(seen.items())[:PRODUCTS_INDEX_LIMIT]]
+
+
+async def get_products_index() -> list[dict]:
+    """Never raises: the sitemap then lists only the fixed pages."""
+    if not configured():
+        return []
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(read_products_index), SAVE_TIMEOUT)
+    except Exception as error:  # noqa: BLE001
+        print(f"reading the product index failed: {type(error).__name__}")
+        return []

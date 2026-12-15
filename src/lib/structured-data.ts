@@ -71,6 +71,8 @@ export const FAQ_KEYS: [TKey, TKey][] = [
   ["faq_q2", "faq_a2"],
   ["faq_q3", "faq_a3"],
   ["faq_q4", "faq_a4"],
+  ["faq_q5", "faq_a5"],
+  ["faq_q6", "faq_a6"],
 ];
 
 /** The same questions and answers the help page shows. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LANGS, t } from "@/lib/i18n";
 import { BRAND_ORIGIN, localizedHead, toScript } from "@/lib/seo";
 import { buildSitemap } from "@/lib/sitemap";
-import { breadcrumbs, faqPage, productData, siteGraph } from "@/lib/structured-data";
+import { breadcrumbs, FAQ_KEYS, faqPage, productData, siteGraph } from "@/lib/structured-data";
 
 describe("one address per page", () => {
   it("names the www host, which is where the bare domain ends up", () => {
@@ -75,7 +75,7 @@ describe("structured data", () => {
     const faq = faqPage(lang) as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];
     };
-    expect(faq.mainEntity).toHaveLength(4);
+    expect(faq.mainEntity).toHaveLength(FAQ_KEYS.length);
     expect(
       faq.mainEntity.every(
         (q) => q.name && q.acceptedAnswer.text && !q.acceptedAnswer.text.includes("{"),
@@ -97,5 +97,23 @@ describe("structured data", () => {
     expect(data).toMatchObject({ "@type": "Product", gtin: "7038010000119" });
     expect(toScript(data).children).not.toContain("</script>");
     expect(JSON.parse(toScript(data).children)).toMatchObject({ name: "</script><b>x" });
+  });
+});
+
+describe("sitemap with products", () => {
+  it("lists every product in all four languages with hreflang", async () => {
+    const { buildSitemap } = await import("@/lib/sitemap");
+    const { parseProductIndex } = await import("@/lib/product-index");
+    const products = parseProductIndex({
+      products: [
+        { ean: "7038010069307", name: "Jarlsberg ost" },
+        { ean: "x", name: "bad" },
+      ],
+    });
+    expect(products).toHaveLength(1);
+    const xml = buildSitemap(products);
+    expect(xml).toContain("https://www.scanandscore.com/no/produkt/7038010069307-jarlsberg-ost");
+    expect(xml).toContain("https://www.scanandscore.com/product/7038010069307-jarlsberg-ost");
+    expect(xml.match(/<url>/g)).toHaveLength(16);
   });
 });

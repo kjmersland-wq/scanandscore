@@ -1,0 +1,19 @@
+# Scan & Score
+
+> Scan & Score is a free web app that scores food from 0 to 100. Scan a barcode or search by name and see ingredients, additives, how processed the food is (NOVA) and nutrition per 100 g, explained in plain language. English, Norwegian, Polish and German. No login, no ads. Optional Pro is a one-time €11 payment.
+
+Scores are deterministic: the same product always gets the same score. Product data comes from Open Food Facts and from products added by users. This is not medical advice.
+
+## Pages
+- [Home: scan or search a product](https://www.scanandscore.com/)
+- [Help and how the score works](https://www.scanandscore.com/help)
+- [Compare two products](https://www.scanandscore.com/compare)
+- [Norsk](https://www.scanandscore.com/no)
+- [Polski](https://www.scanandscore.com/pl)
+- [Deutsch](https://www.scanandscore.com/de)
+
+## Product pages
+Each product has a readable URL such as https://www.scanandscore.com/no/produkt/<barcode>-<name> with score, NOVA group, additives and better alternatives.
+
+## Sitemap
+- [sitemap.xml](https://www.scanandscore.com/sitemap.xml)

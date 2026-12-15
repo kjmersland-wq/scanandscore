@@ -13,5 +13,6 @@ Allow: /
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /_serverFn/
 
 Sitemap: https://www.scanandscore.com/sitemap.xml

@@ -112,3 +112,15 @@ def test_the_ingredients_analysis_is_kept_for_the_vegan_and_vegetarian_filters()
     product = to_product("1", {"product_name": "x", "ingredients_analysis_tags": ["en:vegan", 3]})
     assert product["analysisTags"] == ["en:vegan"]
     assert to_product("1", {"product_name": "x"})["analysisTags"] == []
+
+
+def test_products_index_lists_known_products(monkeypatch):
+    import app as worker_app
+    import db
+
+    async def fake_index():
+        return [{"ean": "7038010069307", "name": "Jarlsberg"}]
+
+    monkeypatch.setattr(db, "get_products_index", fake_index)
+    body = asyncio.run(worker_app.products_index()).body
+    assert b"7038010069307" in body
