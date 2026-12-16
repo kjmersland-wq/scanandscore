@@ -20,3 +20,6 @@ export const analyticsScripts = mmpScript(
   env["VITE_MMP_SCRIPT_URL"],
   Boolean(import.meta.env.PROD),
 );
+
+/** True when the statistics script is on the page; the footer then says so. */
+export const HAS_ANALYTICS = analyticsScripts.length > 0;

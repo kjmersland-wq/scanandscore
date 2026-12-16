@@ -8,6 +8,7 @@ import { ProUnlockFromUrl } from "@/components/ProUnlock";
 import { ProSync } from "@/components/ProLicense";
 import { canUnlockPro } from "@/lib/pro";
 import { SHARES_SCANS } from "@/lib/collect";
+import { HAS_ANALYTICS } from "@/lib/analytics";
 import { isLang, t } from "@/lib/i18n";
 import { setStoredLang, useShelf } from "@/lib/storage";
 import { useLang } from "@/lib/use-lang";
@@ -65,6 +66,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <p className="mx-auto max-w-3xl px-4 py-5 text-sm text-muted-foreground">
           {t(lang, "footer")}
           {SHARES_SCANS && <> {t(lang, "footer_shared")}</>}
+          {HAS_ANALYTICS && <> {t(lang, "footer_stats")}</>}
         </p>
         <p className="mx-auto max-w-3xl px-4 pb-5 text-sm text-muted-foreground">
           {t(lang, "footer_owner")}
