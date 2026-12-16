@@ -18,6 +18,7 @@ import { registerOfflineSupport } from "../lib/pwa-register";
 import { useLang } from "../lib/use-lang";
 import { SiteLayout } from "../components/SiteLayout";
 import { homeLink, languagePath } from "../lib/paths";
+import { analyticsScripts } from "../lib/analytics";
 
 function NotFoundComponent() {
   const lang = useLang();
@@ -123,6 +124,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
       },
     ],
+    scripts: analyticsScripts,
   }),
   shellComponent: RootShell,
   component: RootComponent,
